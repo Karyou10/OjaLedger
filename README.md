@@ -78,6 +78,22 @@ With the server running locally on port 3000, run the 13-message parser test sui
 npm run test:parser
 ```
 
+## WhatsApp Webhook (Twilio Sandbox)
+
+- Webhook endpoint: `POST /api/webhook/twilio` (validates `X-Twilio-Signature` via `TWILIO_AUTH_TOKEN` and shares the exact same `handleIncomingMessage()` backend as `/chat`).
+- Local webhook test (uses signed requests without spending Twilio trial credits):
+
+  ```bash
+  npm run test:webhook
+  ```
+
+- **Twilio Sandbox limits to keep in mind:**
+  - Max 1 outgoing message every 3 seconds.
+  - Only phone numbers that joined the sandbox can receive messages.
+  - Sandbox join expires after 3 days (re-send the join code if needed).
+  - Free-form replies only work within 24 hours of the user's last incoming message.
+  - Trial accounts have a limited free WhatsApp allowance—use `/chat` for bulk testing.
+
 When `.env.local` has valid Supabase credentials, `/api/health` returns:
 
 ```json

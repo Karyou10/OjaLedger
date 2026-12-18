@@ -100,3 +100,21 @@
   - Ran `node scripts/test-queries.mjs` against the live production server: **7/7 passed** (general `"Who owes me?"`, specific `"Mama Tunde"`, paid-up `"Alhaja Risikat"`, ambiguous `"Mama T"`, specific `"Rice"`, low-stock Pidgin `"Garri"`, and full stock check).
   - Tested `/chat` in a real browser (`http://127.0.0.1:3000/chat`): sent `"Who owes me?"` and `"How many bags of rice remain?"`, verified both plain-language replies rendered cleanly with no YES/NO buttons and HTTP `200` responses. Screenshot saved at `browser_evidence/ef91fd12-1181-4888-b674-c7ae194b1eae/final_step_6.png`.
 - **Human decisions:**
+
+## Phase 5: Real WhatsApp through Twilio Sandbox
+
+- **Phase name:** Phase 5 — Real WhatsApp through Twilio Sandbox
+- **What I asked for:** Add a Twilio WhatsApp Sandbox webhook route behind a swappable channel adapter reusing the exact same backend as Web Chat, validate `X-Twilio-Signature`, push/deploy to Vercel, and provide exact console steps for Vercel and Twilio.
+- **What you built:**
+  - `src/lib/channels/types.ts` defining the small swappable `MessagingChannelAdapter` interface.
+  - `src/lib/channels/twilio.ts` implementing Twilio form parsing (`From`, `Body`, `NumMedia`, `MediaUrl0`, `MediaContentType0`), HMAC-SHA1 `X-Twilio-Signature` validation (using `node:crypto` with Vercel `x-forwarded-proto`/`x-forwarded-host` support), XML-escaped TwiML reply responses, and an outbound REST send helper.
+  - `src/app/api/webhook/twilio/route.ts` delegating incoming WhatsApp messages directly to the shared `handleIncomingMessage()` function (same code as `/api/chat`), with clean Phase 6 notice for audio attachments and non-crashing error replies.
+  - `scripts/test-twilio-webhook.mjs` (`npm run test:webhook`) testing signed local webhook calls without spending Twilio trial quota.
+  - Updated `README.md` with webhook details and Twilio Sandbox limits.
+- **What failed or needed correcting:**
+  - Nothing failed during build or local signed webhook tests. Live phone-to-Twilio-to-Vercel delivery awaits your Vercel import and Twilio console webhook URL paste.
+- **How you tested it, and the result:**
+  - `npm.cmd run lint` and `npm.cmd run build`: passed (`0` errors, `0` warnings).
+  - Ran `scripts/test-twilio-webhook.mjs` against live `next start` + Supabase + Gemini: **6/6 passed** (`GET` readiness check, `403` rejection of forged signature, live signed `"Who owes me?"` TwiML reply, signed sale confirmation TwiML, signed `"NO"` cancel TwiML, and audio attachment Phase 6 placeholder).
+  - Live WhatsApp phone round-trip through Twilio Sandbox -> Vercel is **not yet tested** until Vercel deployment and Twilio Sandbox webhook URL are configured.
+- **Human decisions:**

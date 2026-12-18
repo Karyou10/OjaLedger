@@ -83,3 +83,20 @@
     - Clicked `Dashboard` and verified immediate live update without manual reload: Today's Sales `₦137,000` (3 sales), Collected Today `₦110,000`, Total Owed `₦70,000`, Baba Sikiru `₦33,000` (`Last entry: Today`), Rice `11 bags`.
     - Screenshot saved at `browser_evidence/702fd6f2-c6dd-4b34-be23-53c78df81d29/final_step_20.png`.
 - **Human decisions:**
+
+## Phase 4: Questions in Chat
+
+- **Phase name:** Phase 4 — Questions in Chat
+- **What I asked for:** Handle `query_debtors` and `query_stock` in chat with clear, plain-language answers backed by the live ledger.
+- **What you built:**
+  - `src/lib/queries.ts` reusing `getDashboardData()` and loose customer/product matchers to answer general or customer-specific debtor queries (including paid-up `₦0` customers and ambiguous names like `"Mama T"`) and general or item-specific stock queries (including `[LOW STOCK]` flags).
+  - Updated `src/lib/chat-handler.ts` to replace Phase 2 placeholders with `answerDebtorsQuery()` and `answerStockQuery()`.
+  - Added a 1-retry guard (1.5s backoff) in `src/lib/parser.ts` strictly for transient Gemini `503 UNAVAILABLE` high-demand errors.
+  - Added `scripts/test-queries.mjs` (`npm run test:queries`) to test 7 live chat query cases against `/api/chat` and `/api/dashboard`.
+- **What failed or needed correcting:**
+  - Nothing failed during Phase 4 implementation or testing.
+- **How you tested it, and the result:**
+  - `npm.cmd run lint` and `npm.cmd run build`: passed (`0` errors, `0` warnings).
+  - Ran `node scripts/test-queries.mjs` against the live production server: **7/7 passed** (general `"Who owes me?"`, specific `"Mama Tunde"`, paid-up `"Alhaja Risikat"`, ambiguous `"Mama T"`, specific `"Rice"`, low-stock Pidgin `"Garri"`, and full stock check).
+  - Tested `/chat` in a real browser (`http://127.0.0.1:3000/chat`): sent `"Who owes me?"` and `"How many bags of rice remain?"`, verified both plain-language replies rendered cleanly with no YES/NO buttons and HTTP `200` responses. Screenshot saved at `browser_evidence/ef91fd12-1181-4888-b674-c7ae194b1eae/final_step_6.png`.
+- **Human decisions:**

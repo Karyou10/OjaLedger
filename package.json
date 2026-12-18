@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "seed": "node scripts/seed.mjs",
-    "test:parser": "node scripts/test-parser.mjs"
+    "test:parser": "node scripts/test-parser.mjs",
+    "test:queries": "node scripts/test-queries.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.11.1",

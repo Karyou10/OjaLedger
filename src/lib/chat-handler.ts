@@ -7,6 +7,7 @@ import {
   saveConfirmedAction,
 } from "@/lib/ledger";
 import { parseTraderMessage } from "@/lib/parser";
+import { answerDebtorsQuery, answerStockQuery } from "@/lib/queries";
 import { getSupabaseClient } from "@/lib/supabase";
 import type {
   ParsedMessage,
@@ -198,20 +199,20 @@ export async function handleIncomingMessage(input: {
   }
 
   if (parsed.intent === "query_debtors") {
+    const reply = await answerDebtorsQuery(parsed.customer_name, catalog.customers);
     return {
       status: "query",
       parsed,
-      reply:
-        "I understood you are asking about debtors. Live debtor answers in chat will be enabled in Phase 4.",
+      reply,
     };
   }
 
   if (parsed.intent === "query_stock") {
+    const reply = await answerStockQuery(parsed.product_name, catalog.products);
     return {
       status: "query",
       parsed,
-      reply:
-        "I understood you are asking about stock levels. Live stock answers in chat will be enabled in Phase 4.",
+      reply,
     };
   }
 

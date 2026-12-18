@@ -163,6 +163,15 @@ Strict accuracy rules:
 - If intent is unclear, set follow_up_question to ONE short, clear question asking only for what is missing.`;
 }
 
+function isTransientUnavailableError(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err);
+  return (
+    message.includes("503") ||
+    message.includes("UNAVAILABLE") ||
+    message.includes("high demand")
+  );
+}
+
 export async function parseTraderMessage(
   text: string,
   context: ParseContext
@@ -177,7 +186,7 @@ export async function parseTraderMessage(
   const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
   const ai = new GoogleGenAI({ apiKey });
 
-  const response = await ai.models.generateContent({
+  const request = {
     model,
     contents: text,
     config: {
@@ -186,7 +195,20 @@ export async function parseTraderMessage(
       responseMimeType: "application/json",
       responseSchema: PARSED_MESSAGE_SCHEMA,
     },
-  });
+  };
+
+  let response;
+  try {
+    response = await ai.models.generateContent(request);
+  } catch (err) {
+    if (!isTransientUnavailableError(err)) {
+      throw err;
+    }
+    // Retry once after a short delay on transient Gemini 503 high-demand spikes
+    console.warn("[parser] Transient Gemini 503; retrying once after 1.5s...");
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    response = await ai.models.generateContent(request);
+  }
 
   const rawText = response.text?.trim();
   if (!rawText) {

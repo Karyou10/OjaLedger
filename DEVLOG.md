@@ -21,3 +21,22 @@
     - Before `.env.local` was filled: HTTP 503 with clear `not_configured` JSON error.
     - After adding Supabase credentials to `.env.local` (base project URL without `/rest/v1/`, publishable key, and secret key): HTTP 200 with `{"ok":true,"database":"connected","keyType":"service_role"}`.
 - **Human decisions:**
+
+## Phase 1: Database and Seed Data
+
+- **Phase name:** Phase 1 — Database and Seed Data
+- **What I asked for:** Create the Postgres ledger schema (`customers`, `products`, `entries`) without stored balances, plus a repeatable seed script with fake Ilorin market customers, products, and ledger entries.
+- **What you built:**
+  - SQL migration in `supabase/migrations/001_initial_schema.sql` creating `customers`, `products`, and `entries` with whole-naira integer amounts, type/range checks, foreign keys, indexes, and Row Level Security enabled for server-only access.
+  - Shared TypeScript interfaces in `src/lib/types.ts`.
+  - Repeatable fake-data seed script in `scripts/seed.mjs` (wired to `npm run seed` in `package.json`) inserting 5 fake customers (`2348000000001`–`2348000000005`), 5 market products (3 flagged low-stock), and 13 ledger entries (restocks, full sales, part-payment sale+payment pairs, and standalone debt payment).
+  - Updated `README.md` with SQL migration and seed instructions.
+- **What failed or needed correcting:**
+  - User initially asked to proceed with Phase 2; clarified that Phase 1 (database schema and seed data) comes first and got plan approval before writing files.
+  - First `npm.cmd run seed` attempt failed inside the network-isolated sandbox (`TypeError: fetch failed`); re-ran with network access and succeeded.
+- **How you tested it, and the result:**
+  - `npm.cmd run lint`: passed (`0` errors, `0` warnings).
+  - `npm.cmd run build`: passed cleanly.
+  - Applied `001_initial_schema.sql` in the live Supabase SQL Editor (succeeded).
+  - Ran `npm.cmd run seed` against live Supabase: inserted 5 customers, 5 products, and 13 entries; verified dynamically calculated debts (`Mama Tunde` ₦25,000, `Baba Sikiru` ₦18,000, `Mama Tope` ₦12,000, `Alhaja Risikat` ₦0, `Chinedu Okafor` ₦0) and low-stock flags (`Garri`, `Beans`, `Noodles`).
+- **Human decisions:**

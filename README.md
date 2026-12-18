@@ -1,0 +1,71 @@
+# OjaLedger
+
+WhatsApp AI bookkeeper for market traders in Ilorin, Nigeria. Traders send text or voice notes in English, Yoruba, or Pidgin to record sales, payments, and restocks, check stock or debtors, and view everything on a simple dashboard.
+
+## Prerequisites
+
+- Node.js 20+ (with `npm`)
+- A [Supabase](https://supabase.com) project (Postgres database)
+- A [Google AI Studio](https://aistudio.google.com) API key (Gemini)
+- A [Twilio](https://console.twilio.com) account with the WhatsApp Sandbox activated
+- A [Vercel](https://vercel.com) account for deployment
+
+## Setup
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+   > On Windows PowerShell where script execution is restricted, run `npm.cmd install` instead of `npm install`.
+
+2. Create your local environment file from the template:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   On Windows PowerShell:
+
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
+
+3. Open `.env.local` and fill in your real keys (never commit `.env.local` to Git):
+
+   - `NEXT_PUBLIC_SUPABASE_URL` — Supabase Project URL (**Project Settings** -> **API**)
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase `anon` public key
+   - `SUPABASE_SERVICE_ROLE_KEY` — Supabase `service_role` key
+   - `GEMINI_API_KEY` — Google AI Studio API key
+   - `TWILIO_ACCOUNT_SID` — Twilio Account SID
+   - `TWILIO_AUTH_TOKEN` — Twilio Auth Token
+   - `TWILIO_WHATSAPP_NUMBER` — Twilio WhatsApp Sandbox number (e.g. `whatsapp:+14155238886`)
+
+## Run Locally
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+(Or `npm.cmd run dev` on Windows PowerShell.)
+
+Then open:
+
+- App: http://localhost:3000
+- Database health check: http://localhost:3000/api/health
+
+When `.env.local` has valid Supabase credentials, `/api/health` returns:
+
+```json
+{ "ok": true, "database": "connected", "keyType": "service_role" }
+```
+
+## Build & Lint
+
+```bash
+npm run lint
+npm run build
+```

@@ -17,6 +17,7 @@
 - **How you tested it, and the result:**
   - `npm.cmd run lint`: passed with 0 errors and 0 warnings.
   - `npm.cmd run build`: passed (TypeScript check, linting, static page generation, and `/api/health` route compiled cleanly).
-  - Started the built server locally (`next start`) and probed `/` (HTTP 200, contains `OjaLedger`) and `/api/health` (HTTP 503 with clear `not_configured` JSON error because `.env.local` has not been populated with live Supabase keys yet).
-  - Live Supabase connectivity (`ok: true`) is **not yet verified** until `.env.local` is created with real Supabase credentials.
+  - Started the built server locally (`next start`) and probed `/` (HTTP 200, contains `OjaLedger`) and `/api/health`:
+    - Before `.env.local` was filled: HTTP 503 with clear `not_configured` JSON error.
+    - After adding Supabase credentials to `.env.local` (base project URL without `/rest/v1/`, publishable key, and secret key): HTTP 200 with `{"ok":true,"database":"connected","keyType":"service_role"}`.
 - **Human decisions:**

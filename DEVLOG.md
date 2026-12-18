@@ -40,3 +40,23 @@
   - Applied `001_initial_schema.sql` in the live Supabase SQL Editor (succeeded).
   - Ran `npm.cmd run seed` against live Supabase: inserted 5 customers, 5 products, and 13 entries; verified dynamically calculated debts (`Mama Tunde` ₦25,000, `Baba Sikiru` ₦18,000, `Mama Tope` ₦12,000, `Alhaja Risikat` ₦0, `Chinedu Okafor` ₦0) and low-stock flags (`Garri`, `Beans`, `Noodles`).
 - **Human decisions:**
+
+## Phase 2: Parsing Pipeline (Text Only) & Web Chat
+
+- **Phase name:** Phase 2 — Parsing Pipeline (Text Only) & Web Chat
+- **What I asked for:** Build the message-to-JSON parser, YES/NO confirmation and ambiguous-name flow, ledger save + stock update logic, and `/chat` web interface sharing the exact same backend code; test with the example message plus 10+ variations.
+- **What you built:**
+  - `supabase/migrations/002_pending_confirmations.sql` to store pending confirmations and customer-choice follow-ups in Supabase (reliable across serverless requests on Vercel for both Web Chat and WhatsApp).
+  - `src/lib/parser.ts` using `@google/genai` (`gemini-3.5-flash-lite`) with strict JSON schema output covering all 6 intents (`record_sale`, `record_payment`, `restock`, `query_debtors`, `query_stock`, `unclear`), English/Yoruba/Pidgin numbers, and runtime validation.
+  - `src/lib/ledger.ts` with loose customer & product matching (detecting ambiguous names like `"Mama T"`), `total = paid + owed` resolution, plain-language confirmation formatting, ledger entry saving (`sale` + `payment` pairs on part payments), and stock updates.
+  - `src/lib/chat-handler.ts` as the single shared backend entry point (`handleIncomingMessage`) for Web Chat now and Twilio WhatsApp in Phase 5.
+  - `src/app/api/chat/route.ts`, `src/app/chat/page.tsx` (web chat UI with YES/NO quick buttons on confirmation), updated `src/app/page.tsx`, and `scripts/test-parser.mjs` (`npm run test:parser`).
+- **What failed or needed correcting:**
+  - Initial parser test returned HTTP 404 from Gemini API because `models/gemini-2.5-flash` is deprecated for new keys; switched the default model in `src/lib/parser.ts` to `gemini-3.5-flash-lite` (as recommended by the API error) and rebuilt.
+  - First test run inside the network-isolated sandbox hit `fetch failed` reaching Supabase/Gemini; re-ran with network access and passed.
+- **How you tested it, and the result:**
+  - `npm.cmd run lint` and `npm.cmd run build`: passed with 0 errors and 0 warnings.
+  - Applied `002_pending_confirmations.sql` in live Supabase SQL Editor (succeeded).
+  - Ran `scripts/test-parser.mjs` against live `/api/chat` + Gemini + Supabase: **13/13 passed** (English part payment, spelled-out numbers + commas, `N56000` cash, Pidgin part payment, Pidgin full credit, Yoruba with Yoruba numbers, ambiguous `"Mama T"`, English payment, Yoruba/Pidgin payment, restock, `query_debtors`, `query_stock`, and unclear missing-amount message).
+  - Tested `/chat` end-to-end in a real browser on `http://localhost:3000/chat`: sent `"Mama Tunde took 2 bags of rice, paid 40k, owes 25k."`, verified confirmation prompt and `YES, Save`/`NO, Cancel` buttons, clicked `YES, Save`, and confirmed reply `"Saved! Mama Tunde's total debt is now ₦50,000. Rice remaining: 10 bags."` with 0 console/network errors. Screenshot saved at `browser_evidence/14c6622b-875f-42bd-9bfc-f705c2535f36/final_step_6.png`.
+- **Human decisions:**

@@ -45,7 +45,7 @@ WhatsApp AI bookkeeper for market traders in Ilorin, Nigeria. Traders send text 
 ## Database Setup & Seed Data
 
 1. Open your Supabase project -> **SQL Editor** -> **New query**.
-2. Paste the contents of `supabase/migrations/001_initial_schema.sql` and click **Run**.
+2. Run `supabase/migrations/001_initial_schema.sql` and `supabase/migrations/002_pending_confirmations.sql`.
 3. Seed fake test data (safe to re-run; clears and re-inserts demo rows):
 
    ```bash
@@ -67,7 +67,16 @@ npm run dev
 Then open:
 
 - App: http://localhost:3000
+- Web Chat: http://localhost:3000/chat
 - Database health check: http://localhost:3000/api/health
+
+## Test Parser (Phase 2)
+
+With the server running locally on port 3000, run the 13-message parser test suite:
+
+```bash
+npm run test:parser
+```
 
 When `.env.local` has valid Supabase credentials, `/api/health` returns:
 

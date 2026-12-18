@@ -42,6 +42,18 @@ WhatsApp AI bookkeeper for market traders in Ilorin, Nigeria. Traders send text 
    - `TWILIO_AUTH_TOKEN` — Twilio Auth Token
    - `TWILIO_WHATSAPP_NUMBER` — Twilio WhatsApp Sandbox number (e.g. `whatsapp:+14155238886`)
 
+## Database Setup & Seed Data
+
+1. Open your Supabase project -> **SQL Editor** -> **New query**.
+2. Paste the contents of `supabase/migrations/001_initial_schema.sql` and click **Run**.
+3. Seed fake test data (safe to re-run; clears and re-inserts demo rows):
+
+   ```bash
+   npm run seed
+   ```
+
+   (Or `npm.cmd run seed` on Windows PowerShell.)
+
 ## Run Locally
 
 Start the development server:

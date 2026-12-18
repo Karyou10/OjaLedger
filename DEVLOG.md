@@ -60,3 +60,26 @@
   - Ran `scripts/test-parser.mjs` against live `/api/chat` + Gemini + Supabase: **13/13 passed** (English part payment, spelled-out numbers + commas, `N56000` cash, Pidgin part payment, Pidgin full credit, Yoruba with Yoruba numbers, ambiguous `"Mama T"`, English payment, Yoruba/Pidgin payment, restock, `query_debtors`, `query_stock`, and unclear missing-amount message).
   - Tested `/chat` end-to-end in a real browser on `http://localhost:3000/chat`: sent `"Mama Tunde took 2 bags of rice, paid 40k, owes 25k."`, verified confirmation prompt and `YES, Save`/`NO, Cancel` buttons, clicked `YES, Save`, and confirmed reply `"Saved! Mama Tunde's total debt is now ₦50,000. Rice remaining: 10 bags."` with 0 console/network errors. Screenshot saved at `browser_evidence/14c6622b-875f-42bd-9bfc-f705c2535f36/final_step_6.png`.
 - **Human decisions:**
+
+## Phase 3: Dashboard
+
+- **Phase name:** Phase 3 — Dashboard
+- **What I asked for:** Build the live dashboard with debtors list (amount owed, days since last entry, one-tap `wa.me` reminder button), stock list with low-stock flags, and today's sales summary; verify in the browser that an entry made in Web Chat updates the dashboard.
+- **What you built:**
+  - `src/lib/dashboard.ts` computing live ledger aggregations from Supabase (Africa/Lagos UTC+1 calendar day for today's sales/collections, dynamic customer debts `SUM(sales) - SUM(payments)`, days since last entry, pre-filled polite `https://wa.me/<phone>?text=...` links, and low-stock flags).
+  - `src/app/api/dashboard/route.ts` (`GET /api/dashboard`, `force-dynamic`, `no-store`).
+  - Live server-rendered Dashboard on `src/app/page.tsx` (`force-dynamic`) with Today's Sales Summary, Debtors list with one-tap WhatsApp reminder links, and Stock Levels with `LOW STOCK` badges.
+  - Updated `src/app/chat/page.tsx` header button label to `Dashboard` and updated `README.md`.
+- **What failed or needed correcting:**
+  - In the browser test, `http://localhost:3000` was intercepted by a stale PWA Service Worker from a previous unrelated app cached in the browser profile; switching to `http://127.0.0.1:3000` hit the running Next.js server cleanly.
+  - One live `POST /api/chat` request hit a transient Gemini `503 UNAVAILABLE` ("high demand") error; the UI displayed a clear error without crashing, and retrying immediately succeeded (`HTTP 200`).
+- **How you tested it, and the result:**
+  - `npm.cmd run lint` and `npm.cmd run build`: passed (`0` errors, `0` warnings).
+  - Reset fake seed data (`npm.cmd run seed`).
+  - Browser end-to-end test on `http://127.0.0.1:3000/`:
+    - Verified initial Dashboard: Today's Sales `₦102,000` (2 sales), Collected Today `₦90,000`, Total Owed `₦55,000` across 3 debtors, 3 Low Stock Alerts (Beans 4, Garri 3, Noodles 2), Rice `12 bags`.
+    - Inspected Mama Tunde's reminder link `href`: confirmed `https://wa.me/2348000000001?text=Good%20day%20Mama%20Tunde...` with polite ₦25,000 balance reminder.
+    - Clicked `Open Web Chat`, sent `"Baba Sikiru took 1 bag of rice, paid 20k, owes 15k."`, clicked `YES, Save` -> confirmed `"Saved! Baba Sikiru's total debt is now ₦33,000. Rice remaining: 11 bags."`.
+    - Clicked `Dashboard` and verified immediate live update without manual reload: Today's Sales `₦137,000` (3 sales), Collected Today `₦110,000`, Total Owed `₦70,000`, Baba Sikiru `₦33,000` (`Last entry: Today`), Rice `11 bags`.
+    - Screenshot saved at `browser_evidence/702fd6f2-c6dd-4b34-be23-53c78df81d29/final_step_20.png`.
+- **Human decisions:**

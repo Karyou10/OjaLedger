@@ -66,7 +66,7 @@ npm run dev
 
 Then open:
 
-- App: http://localhost:3000
+- Dashboard: http://localhost:3000
 - Web Chat: http://localhost:3000/chat
 - Database health check: http://localhost:3000/api/health
 

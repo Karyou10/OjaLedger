@@ -106,7 +106,7 @@ export default function WebChatPage() {
           href="/"
           className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-600"
         >
-          Home
+          Dashboard
         </Link>
       </header>
 

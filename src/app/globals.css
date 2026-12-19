@@ -1,1 +1,131 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --surface-canvas: #f6f4ef;
+  --surface-sheet: #ffffff;
+  --border-ledger: #e7e3da;
+  --accent-emerald: #065f46;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  background-color: var(--surface-canvas);
+}
+
+body {
+  background-color: var(--surface-canvas);
+  color: #1c1917;
+  caret-color: var(--accent-emerald);
+}
+
+::selection {
+  background-color: #d1fae5;
+  color: #064e3b;
+}
+
+/* Eliminate 300ms mobile tap delay on interactive controls */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* Prevent accidental long-press text selection on controls while keeping content selectable */
+button,
+[role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Prevent iOS Safari zoom on input focus without disabling pinch-to-zoom */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Accessible themed focus rings across keyboard navigation */
+:is(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid #047857;
+  outline-offset: 2px;
+}
+
+/* Tactile press feedback (Emil design-eng: explicit properties, never transition: all) */
+.pressable {
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.pressable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Subtle entrance for newly added chat messages & confirmation strip (never from scale(0)) */
+.msg-enter {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+@starting-style {
+  .msg-enter {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+/* Scroll containment for chat feed so scroll never chains to body */
+.chat-scroll {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #d6d3cb transparent;
+}
+
+.safe-top {
+  padding-top: max(0.875rem, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
+
+  .msg-enter {
+    transform: none;
+    transition: opacity 150ms ease;
+  }
+
+  @starting-style {
+    .msg-enter {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}

@@ -166,4 +166,24 @@
   - `npm.cmd run lint` and `npm.cmd run build`: passed (`0` errors, `0` warnings).
   - **Run 1 (baseline, `tests/eval-run1.json`):** **`23/30` (`76.7%`)** — English `6/8` (`75.0%`), Pidgin `6/7` (`85.7%`), Yoruba `7/7` (`100.0%`), Hard `4/8` (`50.0%`).
   - **Run 2 (post-fix, `tests/eval-run2.json`):** **`28/30` (`93.3%`)** — English `8/8` (`100.0%`), Pidgin `7/7` (`100.0%`), Yoruba `7/7` (`100.0%`), Hard `6/8` (`75.0%`).
+- **Human decisions:** Approved all 3 fixes between Run 1 and Run 2. Flagged two real market product gaps after reviewing the system: (1) small-quantity retail sales in cups/mudus/bottles vs. wholesale bags/kegs need unit conversion, and (2) market traders sell many non-food goods beyond the 5 seeded food items. Decided to keep the tested 93.3% codebase frozen for Day 2 submission and feature multi-unit retail conversion + multi-category onboarding on Slide 5 (Next Steps).
+
+## UI Polish Pass: Dashboard & Web Chat (Impeccable + Emil Design Eng + Taste Skill)
+
+- **Phase name:** Pre-Phase 8 UI Polish — Dashboard & Web Chat
+- **What I asked for:** Install `impeccable`, `emilkowalski/skills`, and `Leonxlnx/taste-skill`, and apply them to refine the Dashboard (`/`) and Web Chat (`/chat`) design and feel before Phase 8 submission.
+- **What you built:**
+  - `src/app/layout.tsx` & `src/app/globals.css`: loaded `Plus Jakarta Sans` via `next/font/google`, added mobile-native viewport (`viewportFit: "cover"`, `interactiveWidget: "resizes-content"`, `themeColor: "#064E3B"`), eliminated 300ms tap delay (`touch-action: manipulation`) & tap flash (`-webkit-tap-highlight-color: transparent`), prevented iOS input focus zoom (`16px` on coarse pointers), added custom `--ease-out` tactile `.pressable` (`scale(0.97)` on `:active`), subtle `.msg-enter` bubble entrance with `prefers-reduced-motion` support, themed selection/focus rings, and `overscroll-behavior: contain` on the chat feed.
+  - `src/app/page.tsx` & `src/components/RefreshButton.tsx`: unified the 4 floating KPI cards + eyebrow kicker into one crisp bordered `Today's Ledger` summary strip with `tabular-nums`, Lagos date/update timestamp, in-place `router.refresh()` button, consistent stroke inline SVG icons, subtle red row tint for low-stock items, and stacked mobile debtor rows so customer names never truncate on narrow screens.
+  - `src/app/chat/page.tsx`: upgraded to a `100dvh` mobile-native shell with safe-area padding, visually distinct states (`Review before saving` amber draft vs. `Saved to ledger` emerald result), draft retention on network/API failure, live recording timer, and `44px` tactile YES/NO buttons.
+  - `.gitignore`: ignored local AI skill folders (`.agent/`, `.agents/`, `.claude/`, `.cursor/`, `.gemini/`).
+- **What failed or needed correcting:**
+  - Initial ESLint check flagged `<a href="/">` (`@next/next/no-html-link-for-pages`); replaced with `src/components/RefreshButton.tsx` using `useRouter().refresh()`.
+  - Mobile (`390x844`) browser inspection caught header brand truncation (`"OjaLed..."`) and debtor name truncation (`"Ma..."`), plus uneven desktop summary hairlines; fixed with responsive `"Chat"` mobile label, stacked mobile debtor cards, and explicit uniform borders.
+- **How you tested it, and the result:**
+  - `npm.cmd run lint`: passed (`0` errors, `0` warnings).
+  - `npm.cmd run build`: passed cleanly with `Plus Jakarta Sans` bundled.
+  - Browser verification at both mobile (`390x844`) and desktop (`1280x800`) on `http://127.0.0.1:3000/` and `/chat`: zero horizontal overflow, zero truncation, uniform summary hairlines, working in-place `Refresh`, crisp `Review before saving` amber bubble + `YES, Save`/`NO, Cancel` strip, and zero console errors.
+  - Screenshots saved: Dashboard (`browser_evidence/ec66be7c-ad8f-4ca9-9f0a-7855d06ad7a6/final_step_25.png`), Web Chat (`browser_evidence/3b2143c8-27b8-401c-aac3-93c5f25fb6ae/final_step_8.png`).
+  - Note: Real-phone hardware feel (sticky hover, tap flash, software keyboard resize on iOS/Android) must still be spot-checked on a physical phone.
 - **Human decisions:**

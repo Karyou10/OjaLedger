@@ -112,7 +112,9 @@
   - `scripts/test-twilio-webhook.mjs` (`npm run test:webhook`) testing signed local webhook calls without spending Twilio trial quota.
   - Updated `README.md` with webhook details and Twilio Sandbox limits.
 - **What failed or needed correcting:**
-  - Nothing failed during build or local signed webhook tests. Live phone-to-Twilio-to-Vercel delivery awaits your Vercel import and Twilio console webhook URL paste.
+  - `*.vercel.app` timed out on the local Nigerian ISP (known routing issue), while `ojaledger.vercel.app` loaded cleanly on another device and Vercel logs confirmed `POST /api/webhook/twilio` returned HTTP `200` in 1.97s.
+  - Twilio One Console's WhatsApp Tryout number (`+1 737 250 8034`) did not deliver inline TwiML `<Response><Message>` replies back to WhatsApp (its own auto-reply used `Direction: Outbound API`). Updated `src/lib/channels/twilio.ts` and `src/app/api/webhook/twilio/route.ts` to send replies via Twilio's Messages REST API (using the incoming `AccountSid` and `To` sandbox number) and acknowledge the webhook with `<Response/>` (falling back to TwiML if REST fails), plus handled `join ...` sandbox handshakes cleanly.
+  - Corrected `TWILIO_ACCOUNT_SID` in `.env.local` to the 34-character `AC...` Account SID.
 - **How you tested it, and the result:**
   - `npm.cmd run lint` and `npm.cmd run build`: passed (`0` errors, `0` warnings).
   - Ran `scripts/test-twilio-webhook.mjs` against live `next start` + Supabase + Gemini: **6/6 passed** (`GET` readiness check, `403` rejection of forged signature, live signed `"Who owes me?"` TwiML reply, signed sale confirmation TwiML, signed `"NO"` cancel TwiML, and audio attachment Phase 6 placeholder).

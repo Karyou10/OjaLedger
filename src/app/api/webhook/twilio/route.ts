@@ -15,6 +15,33 @@ export async function GET() {
   });
 }
 
+async function deliverReply(
+  incoming: { senderId: string; recipientId: string | null; accountSid: string | null },
+  replyText: string
+): Promise<Response> {
+  // Real Twilio One Console webhooks include AccountSid; send the reply explicitly
+  // via Twilio's Messages REST API (which One Console trial numbers deliver reliably)
+  // and acknowledge the webhook with empty TwiML so no duplicate reply is sent.
+  if (incoming.accountSid) {
+    try {
+      await twilioWhatsAppAdapter.sendReply(incoming.senderId, replyText, {
+        from: incoming.recipientId,
+        accountSid: incoming.accountSid,
+      });
+      console.info("[webhook/twilio] Sent reply via Twilio REST API");
+      return twilioWhatsAppAdapter.buildEmptyReplyResponse();
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : "Unknown REST error";
+      console.error("[webhook/twilio] REST send failed; falling back to TwiML:", detail);
+      return twilioWhatsAppAdapter.buildReplyResponse(replyText);
+    }
+  }
+
+  // Local test requests without AccountSid return inline TwiML directly without
+  // spending Twilio trial message allowance.
+  return twilioWhatsAppAdapter.buildReplyResponse(replyText);
+}
+
 /**
  * Receives incoming WhatsApp messages from the Twilio Sandbox and delegates
  * directly to the shared handleIncomingMessage() backend used by Web Chat.
@@ -37,24 +64,35 @@ export async function POST(request: Request) {
     return new Response("Bad Request: missing From field", { status: 400 });
   }
 
+  // Handle sandbox join handshakes cleanly if Twilio forwards them to the custom webhook.
+  if (/^join\s+/i.test(incoming.text)) {
+    return deliverReply(
+      incoming,
+      'OjaLedger is connected! Send a sale, payment, restock, or question (for example: "Who owes me?").'
+    );
+  }
+
   // Phase 6 will replace this audio branch with Gemini voice-note transcription + parsing.
   if (
     incoming.numMedia > 0 &&
     incoming.mediaContentType?.toLowerCase().startsWith("audio/")
   ) {
-    return twilioWhatsAppAdapter.buildReplyResponse(
+    return deliverReply(
+      incoming,
       "Voice note received! Voice note transcription will be enabled in Phase 6. Please send a text message for now."
     );
   }
 
   if (!incoming.text) {
-    return twilioWhatsAppAdapter.buildReplyResponse(
+    return deliverReply(
+      incoming,
       'Please send a text message with a sale, payment, restock, or question (for example: "Who owes me?").'
     );
   }
 
   if (incoming.text.length > 1000) {
-    return twilioWhatsAppAdapter.buildReplyResponse(
+    return deliverReply(
+      incoming,
       "Your message is too long (max 1,000 characters). Please shorten it and try again."
     );
   }
@@ -64,11 +102,12 @@ export async function POST(request: Request) {
       senderId: incoming.senderId,
       text: incoming.text,
     });
-    return twilioWhatsAppAdapter.buildReplyResponse(result.reply);
+    return deliverReply(incoming, result.reply);
   } catch (err) {
     const detail = err instanceof Error ? err.message : "Unknown error";
     console.error("[webhook/twilio] Error handling WhatsApp message:", detail);
-    return twilioWhatsAppAdapter.buildReplyResponse(
+    return deliverReply(
+      incoming,
       "Sorry, OjaLedger could not process your message right now. Please try again in a moment."
     );
   }

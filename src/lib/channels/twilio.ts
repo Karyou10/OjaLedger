@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import type {
   IncomingChannelMessage,
   MessagingChannelAdapter,
+  SendReplyOptions,
 } from "@/lib/channels/types";
 
 function escapeXml(value: string): string {
@@ -66,6 +67,8 @@ export const twilioWhatsAppAdapter: MessagingChannelAdapter = {
     }
 
     const senderId = (rawParams.From ?? "").trim();
+    const recipientId = rawParams.To?.trim() || null;
+    const accountSid = rawParams.AccountSid?.trim() || null;
     const text = (rawParams.Body ?? "").trim();
     const numMedia = Number.parseInt(rawParams.NumMedia ?? "0", 10) || 0;
     const mediaUrl = rawParams.MediaUrl0?.trim() || null;
@@ -73,6 +76,8 @@ export const twilioWhatsAppAdapter: MessagingChannelAdapter = {
 
     return {
       senderId,
+      recipientId,
+      accountSid,
       text,
       numMedia,
       mediaUrl,
@@ -121,10 +126,29 @@ export const twilioWhatsAppAdapter: MessagingChannelAdapter = {
     });
   },
 
-  async sendReply(to: string, text: string): Promise<void> {
-    const accountSid = process.env.TWILIO_ACCOUNT_SID?.trim();
+  buildEmptyReplyResponse(): Response {
+    return new Response('<?xml version="1.0" encoding="UTF-8"?><Response/>', {
+      status: 200,
+      headers: {
+        "Content-Type": "text/xml; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
+    });
+  },
+
+  async sendReply(
+    to: string,
+    text: string,
+    options?: SendReplyOptions
+  ): Promise<void> {
+    const candidateSid = options?.accountSid?.trim();
+    const accountSid =
+      candidateSid && /^AC[a-f0-9]{32}$/i.test(candidateSid)
+        ? candidateSid
+        : process.env.TWILIO_ACCOUNT_SID?.trim();
     const authToken = process.env.TWILIO_AUTH_TOKEN?.trim();
-    const fromRaw = process.env.TWILIO_WHATSAPP_NUMBER?.trim();
+    const fromRaw =
+      options?.from?.trim() || process.env.TWILIO_WHATSAPP_NUMBER?.trim();
 
     if (!accountSid || !authToken || !fromRaw) {
       throw new Error(

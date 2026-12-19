@@ -118,5 +118,8 @@
 - **How you tested it, and the result:**
   - `npm.cmd run lint` and `npm.cmd run build`: passed (`0` errors, `0` warnings).
   - Ran `scripts/test-twilio-webhook.mjs` against live `next start` + Supabase + Gemini: **6/6 passed** (`GET` readiness check, `403` rejection of forged signature, live signed `"Who owes me?"` TwiML reply, signed sale confirmation TwiML, signed `"NO"` cancel TwiML, and audio attachment Phase 6 placeholder).
-  - Live WhatsApp phone round-trip through Twilio Sandbox -> Vercel is **not yet tested** until Vercel deployment and Twilio Sandbox webhook URL are configured.
-- **Human decisions:**
+  - Deployed to Vercel (`https://ojaledger.vercel.app`) and tested live end-to-end:
+    - Live Dashboard (`/`) and Web Chat (`/chat` + `POST /api/chat`) returned HTTP `200` on production Vercel.
+    - Real WhatsApp message from phone (`Who owes me`) reached `POST https://ojaledger.vercel.app/api/webhook/twilio`, passed `X-Twilio-Signature`, ran Gemini + Supabase in 1.97–3.36s, and returned HTTP `200`.
+    - Outbound free-form WhatsApp replies were blocked by Twilio One Console's free trial account (`HTTP 400 — code 21654: ContentSid Required`), and Classic Sandbox URL redirected back to One Console. Verified `*.vercel.app` also timed out on the local Nigerian ISP while loading cleanly on another network.
+- **Human decisions:** Chose Option 1 — keep the verified Twilio webhook, document the Twilio One Console free-trial `21654` restriction, and use `/chat` (adding voice recording/upload in Phase 6 alongside Twilio `MediaUrl0`) as the interactive demo fallback.

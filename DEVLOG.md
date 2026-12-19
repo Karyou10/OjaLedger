@@ -187,3 +187,19 @@
   - Screenshots saved: Dashboard (`browser_evidence/ec66be7c-ad8f-4ca9-9f0a-7855d06ad7a6/final_step_25.png`), Web Chat (`browser_evidence/3b2143c8-27b8-401c-aac3-93c5f25fb6ae/final_step_8.png`).
   - Note: Real-phone hardware feel (sticky hover, tap flash, software keyboard resize on iOS/Android) must still be spot-checked on a physical phone.
 - **Human decisions:**
+
+## Phase 8: Submission Materials
+
+- **Phase name:** Phase 8 — Submission Materials
+- **What I asked for:** Draft the hackathon title (<80 chars), description (<600 chars), 2-minute demo script, 5-slide outline (problem, demo, how it works, how I directed and tested the AI, next steps), and collect all verified screenshots, logs, and pass rates.
+- **What you built:**
+  - `SUBMISSION.md` containing the verified 59-character title, 563-character description, timed 2-minute live demo script (with local fallback instructions), 5-slide deck outline (incorporating multi-unit retail conversion, multi-category shops, 9jaLingo ASR, and production WhatsApp), and complete evidence checklist.
+  - Packaged 4 verified fake-data screenshots into `docs/screenshots/` (`01-dashboard-polished.png`, `02-web-chat-polished-confirm.png`, `03-web-chat-sale-saved.png`, `04-voice-note-transcript-confirm.png`).
+  - Added `skills-lock.json` to `.gitignore` so `git status` stays spotless.
+- **What failed or needed correcting:**
+  - Initial manual character estimate for description was 558 vs. actual measured 563 characters; updated the note in `SUBMISSION.md` to match the verified count (`563 < 600`).
+- **How you tested it, and the result:**
+  - Programmatically verified character limits: Title = `59` chars (`< 80`), Description = `563` chars (`< 600`).
+  - Ran a repo-wide secret and PII scan across all tracked files + `SUBMISSION.md`: `0` hits (no `.env.local`, no API keys, no real phone numbers).
+  - Verified all Definition of Done artifacts exist: `README.md`, `.env.example`, `DEVLOG.md`, `SUBMISSION.md`, `tests/eval-messages.json`, `tests/eval-run1.json`, `tests/eval-run2.json`, and `docs/screenshots/*.png`.
+- **Human decisions:**

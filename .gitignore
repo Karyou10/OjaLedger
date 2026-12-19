@@ -46,6 +46,7 @@ yarn-error.log*
 .claude/
 .cursor/
 .gemini/
+skills-lock.json
 
 # typescript
 *.tsbuildinfo

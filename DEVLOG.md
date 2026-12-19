@@ -145,3 +145,25 @@
   - `node scripts/test-twilio-webhook.mjs`: **6/6 passed** (including graceful non-crashing handling when a fake `MediaUrl0` download fails).
   - Browser UI test on `http://127.0.0.1:3000/chat`: uploaded `pidgin-sale.wav`, verified `Heard: "Chinedu carry three carton indomie, drop 15,000, remain 12,000"` + confirmation + `YES, Save`/`NO, Cancel` buttons, clicked `NO, Cancel` -> `Cancelled. Nothing was saved.`. Screenshot: `browser_evidence/fdb8fc3a-0c09-40b3-9385-a4207f554ca4/final_step_8.png`.
 - **Human decisions:**
+
+## Phase 7: Evaluation Set
+
+- **Phase name:** Phase 7 — Evaluation Set
+- **What I asked for:** Create `tests/eval-messages.json` with ~30 messages across English, Yoruba, Pidgin, and hard edge cases, run a baseline evaluation, propose fixes, apply only approved fixes, re-run, and record both pass rates.
+- **What you built:**
+  - `tests/eval-messages.json`: 30 labeled test cases (8 English, 7 Nigerian Pidgin, 7 Yoruba, 8 hard/mixed/edge cases including code-switching, spelled-out & Yoruba numbers, ambiguous `"Mama T"`, brand-new customer, missing amount, inconsistent math, unknown product, and non-bookkeeping chatter).
+  - `scripts/run-eval.mjs` (`npm run eval`) executing all 30 cases against live `/api/chat` (cancelling pending actions with `NO` so ledger rows remain untouched) and saving JSON reports (`tests/eval-run1.json`, `tests/eval-run2.json`).
+  - Applied 3 user-approved fixes between Run 1 and Run 2:
+    1. `src/lib/parser.ts`: removed `(unit)` suffixes from the known-products prompt list, instructed bare product names, and stripped trailing `(...)` in `validateParsedMessage()`.
+    2. `src/lib/parser.ts`: increased transient Gemini `503 UNAVAILABLE` retry budget from 1 retry (`1.5s`) to 3 retries with backoff (`1.5s`, `3s`, `5s`).
+    3. `scripts/run-eval.mjs`: paced bulk eval calls at `4.5s` (~13 req/min, under Gemini's 15 RPM free-tier limit) with a 1-time 60s wait on `429`.
+- **What failed or needed correcting:**
+  - **Run 1 (`23/30`, `76.7%`):** 3 prompt-format leaks (`"Garri (bag)"`, `"Noodles (carton)"`), 3 free-tier 15 RPM `429` errors (`hd-02`, `hd-03`, `hd-05`), and 1 double-consecutive `503` spike (`hd-07`).
+  - **Run 2 (`28/30`, `93.3%`):** 2 remaining failures:
+    - `hd-06` (`"for 60k, paid 30k, owes 20k"`): Gemini silently changed `total_amount` to `50000` (`30k + 20k`) instead of keeping `60000` for our math-mismatch guard (the YES/NO confirmation still surfaces `paid 30,000, owes 20,000` before saving).
+    - `hd-07` (`"2 bags of sugar"`): Gemini correctly set `intent: "unclear"` and asked `"Sugar is not a recognized product. Did you mean Beans, Garri, Groundnut Oil, Noodles, or Rice?"`, failing only our strict substring check for `"Available items"`.
+- **How you tested it, and the result:**
+  - `npm.cmd run lint` and `npm.cmd run build`: passed (`0` errors, `0` warnings).
+  - **Run 1 (baseline, `tests/eval-run1.json`):** **`23/30` (`76.7%`)** — English `6/8` (`75.0%`), Pidgin `6/7` (`85.7%`), Yoruba `7/7` (`100.0%`), Hard `4/8` (`50.0%`).
+  - **Run 2 (post-fix, `tests/eval-run2.json`):** **`28/30` (`93.3%`)** — English `8/8` (`100.0%`), Pidgin `7/7` (`100.0%`), Yoruba `7/7` (`100.0%`), Hard `6/8` (`75.0%`).
+- **Human decisions:**

@@ -104,6 +104,14 @@ function sanitizeNullableString(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+function sanitizeProductName(value: unknown): string | null {
+  const cleaned = sanitizeNullableString(value);
+  if (!cleaned) return null;
+  // Strip accidental parenthetical unit suffixes like "Garri (bag)" -> "Garri"
+  const withoutUnit = cleaned.replace(/\s*\([^)]*\)\s*$/, "").trim();
+  return withoutUnit.length > 0 ? withoutUnit : null;
+}
+
 export function validateParsedMessage(raw: unknown): ParsedMessage {
   if (!raw || typeof raw !== "object") {
     return {
@@ -127,7 +135,7 @@ export function validateParsedMessage(raw: unknown): ParsedMessage {
   return {
     intent,
     customer_name: sanitizeNullableString(obj.customer_name),
-    product_name: sanitizeNullableString(obj.product_name),
+    product_name: sanitizeProductName(obj.product_name),
     quantity: sanitizeNullableInt(obj.quantity),
     total_amount: sanitizeNullableInt(obj.total_amount),
     amount_paid: sanitizeNullableInt(obj.amount_paid),
@@ -148,7 +156,7 @@ function buildSystemPrompt(context: ParseContext): string {
       : "(none yet)";
   const productList =
     context.products.length > 0
-      ? context.products.map((p) => `${p.name} (${p.unit})`).join(", ")
+      ? context.products.map((p) => p.name).join(", ")
       : "(none yet)";
 
   return `You are the message parser for OjaLedger, a bookkeeping assistant for a market trader in Ilorin, Nigeria.
@@ -176,6 +184,7 @@ Number and currency rules (always return whole naira integers):
 
 Strict accuracy rules:
 - NEVER invent missing numbers, items, or customer names. Return null when not stated.
+- Return ONLY the bare product name in product_name (e.g. "Garri", "Noodles", "Rice")—never include units like "(bag)" or "(carton)".
 - If a message mentions a partial name like "Mama T" that could match MORE THAN ONE known customer (e.g. Mama Tunde AND Mama Tope), return "Mama T" as customer_name—do NOT pick one yourself.
 - If a sale states paid and owed (e.g. "paid 40k, owes 25k"), set amount_paid=40000, amount_owed=25000, and total_amount=65000 (or null so backend sums it).
 - If a sale states full price and cash/paid in full (e.g. "bought 1 bag of beans for 75k"), set total_amount=75000, amount_paid=75000, amount_owed=0.
@@ -201,21 +210,29 @@ function getGeminiClient(): { ai: GoogleGenAI; model: string } {
   return { ai: new GoogleGenAI({ apiKey }), model };
 }
 
+const RETRY_DELAYS_MS = [1500, 3000, 5000];
+
 async function generateWithRetry(
   ai: GoogleGenAI,
   request: Parameters<GoogleGenAI["models"]["generateContent"]>[0]
 ) {
-  try {
-    return await ai.models.generateContent(request);
-  } catch (err) {
-    if (!isTransientUnavailableError(err)) {
-      throw err;
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+    try {
+      return await ai.models.generateContent(request);
+    } catch (err) {
+      lastError = err;
+      if (!isTransientUnavailableError(err) || attempt === RETRY_DELAYS_MS.length) {
+        throw err;
+      }
+      const delayMs = RETRY_DELAYS_MS[attempt];
+      console.warn(
+        `[parser] Transient Gemini 503 (attempt ${attempt + 1}/${RETRY_DELAYS_MS.length}); retrying after ${delayMs}ms...`
+      );
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
-    // Retry once after a short delay on transient Gemini 503 high-demand spikes
-    console.warn("[parser] Transient Gemini 503; retrying once after 1.5s...");
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    return await ai.models.generateContent(request);
   }
+  throw lastError;
 }
 
 export async function parseTraderMessage(

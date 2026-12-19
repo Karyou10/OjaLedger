@@ -100,6 +100,17 @@ npm run test:parser
   node scripts/test-voice.mjs path/to/voice-note.ogg
   ```
 
+## Multilingual Evaluation Suite (Phase 7)
+
+Run all 30 evaluation cases across English, Pidgin, Yoruba, and hard edge cases (`tests/eval-messages.json`) with the server running on port 3000:
+
+```bash
+npm run eval
+```
+
+- **Run 1 (baseline):** `23/30` (`76.7%`) — saved in `tests/eval-run1.json`
+- **Run 2 (after approved fixes):** `28/30` (`93.3%`) — saved in `tests/eval-run2.json`
+
 - **Twilio Sandbox limits to keep in mind:**
   - Max 1 outgoing message every 3 seconds.
   - Only phone numbers that joined the sandbox can receive messages.

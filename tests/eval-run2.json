@@ -1,0 +1,894 @@
+{
+  "timestamp": "2026-12-19T09:49:31.124Z",
+  "total": 30,
+  "passed": 28,
+  "passRatePercent": 93.3,
+  "byCategory": {
+    "english": {
+      "passed": 8,
+      "total": 8
+    },
+    "pidgin": {
+      "passed": 7,
+      "total": 7
+    },
+    "yoruba": {
+      "passed": 7,
+      "total": 7
+    },
+    "hard": {
+      "passed": 6,
+      "total": 8
+    }
+  },
+  "results": [
+    {
+      "id": "en-01",
+      "category": "english",
+      "message": "Mama Tunde took 2 bags of rice, paid 40k, owes 25k.",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_sale",
+        "status": "awaiting_confirmation",
+        "product_name": "Rice",
+        "quantity": 2,
+        "amount_paid": 40000,
+        "amount_owed": 25000
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_sale",
+          "customer_name": "Mama Tunde",
+          "product_name": "Rice",
+          "quantity": 2,
+          "total_amount": 65000,
+          "amount_paid": 40000,
+          "amount_owed": 25000,
+          "follow_up_question": null
+        },
+        "reply": "Mama Tunde, 2 bags of Rice, paid 40,000, owes 25,000. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "en-02",
+      "category": "english",
+      "message": "Baba Sikiru bought 1 bag of garri for forty eight thousand, paid twenty thousand.",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_sale",
+        "status": "awaiting_confirmation",
+        "product_name": "Garri",
+        "quantity": 1,
+        "total_amount": 48000,
+        "amount_paid": 20000,
+        "amount_owed": 28000
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_sale",
+          "customer_name": "Baba Sikiru",
+          "product_name": "Garri",
+          "quantity": 1,
+          "total_amount": 48000,
+          "amount_paid": 20000,
+          "amount_owed": 28000,
+          "follow_up_question": null
+        },
+        "reply": "Baba Sikiru, 1 bag of Garri, paid 20,000, owes 28,000. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "en-03",
+      "category": "english",
+      "message": "Alhaja Risikat bought 2 kegs of groundnut oil for N56000 cash",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_sale",
+        "status": "awaiting_confirmation",
+        "product_name": "Groundnut Oil",
+        "quantity": 2,
+        "total_amount": 56000,
+        "amount_paid": 56000,
+        "amount_owed": 0
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_sale",
+          "customer_name": "Alhaja Risikat",
+          "product_name": "Groundnut Oil",
+          "quantity": 2,
+          "total_amount": 56000,
+          "amount_paid": 56000,
+          "amount_owed": 0,
+          "follow_up_question": null
+        },
+        "reply": "Alhaja Risikat, 2 kegs of Groundnut Oil, paid 56,000 in full. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "en-04",
+      "category": "english",
+      "message": "Chinedu took 1 bag of beans for ₦75,000 on credit",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_sale",
+        "status": "awaiting_confirmation",
+        "product_name": "Beans",
+        "quantity": 1,
+        "total_amount": 75000,
+        "amount_paid": 0,
+        "amount_owed": 75000
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_sale",
+          "customer_name": "Chinedu Okafor",
+          "product_name": "Beans",
+          "quantity": 1,
+          "total_amount": 75000,
+          "amount_paid": 0,
+          "amount_owed": 75000,
+          "follow_up_question": null
+        },
+        "reply": "Chinedu Okafor, 1 bag of Beans, paid 0, owes 75,000. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "en-05",
+      "category": "english",
+      "message": "Baba Sikiru paid 15k towards his debt",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_payment",
+        "status": "awaiting_confirmation",
+        "amount_paid": 15000
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_payment",
+          "customer_name": "Baba Sikiru",
+          "product_name": null,
+          "quantity": null,
+          "total_amount": null,
+          "amount_paid": 15000,
+          "amount_owed": null,
+          "follow_up_question": null
+        },
+        "reply": "Payment from Baba Sikiru: 15,000. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "en-06",
+      "category": "english",
+      "message": "Restocked 12 cartons of noodles",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "restock",
+        "status": "awaiting_confirmation",
+        "product_name": "Noodles",
+        "quantity": 12
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "restock",
+          "customer_name": null,
+          "product_name": "Noodles",
+          "quantity": 12,
+          "total_amount": null,
+          "amount_paid": null,
+          "amount_owed": null,
+          "follow_up_question": null
+        },
+        "reply": "Restock: 12 cartons of Noodles (cost not stated). Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "en-07",
+      "category": "english",
+      "message": "Who owes me money?",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "query_debtors",
+        "status": "query",
+        "replyIncludes": [
+          "Mama Tunde",
+          "Baba Sikiru"
+        ]
+      },
+      "actual": {
+        "status": "query",
+        "parsed": {
+          "intent": "query_debtors",
+          "customer_name": null,
+          "product_name": null,
+          "quantity": null,
+          "total_amount": null,
+          "amount_paid": null,
+          "amount_owed": null,
+          "follow_up_question": null
+        },
+        "reply": "3 customers owe you a total of ₦70,000:\n- Baba Sikiru: ₦33,000 (last entry: Today)\n- Mama Tunde: ₦25,000 (last entry: 4 days ago)\n- Mama Tope: ₦12,000 (last entry: Today)"
+      }
+    },
+    {
+      "id": "en-08",
+      "category": "english",
+      "message": "How many bags of rice remain?",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "query_stock",
+        "status": "query",
+        "product_name": "Rice",
+        "replyIncludes": [
+          "Rice"
+        ]
+      },
+      "actual": {
+        "status": "query",
+        "parsed": {
+          "intent": "query_stock",
+          "customer_name": null,
+          "product_name": "Rice",
+          "quantity": null,
+          "total_amount": null,
+          "amount_paid": null,
+          "amount_owed": null,
+          "follow_up_question": null
+        },
+        "reply": "You have 10 bags of Rice remaining."
+      }
+    },
+    {
+      "id": "pg-01",
+      "category": "pidgin",
+      "message": "Chinedu carry 3 carton indomie, drop 15k, remain 12k",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_sale",
+        "status": "awaiting_confirmation",
+        "product_name": "Noodles",
+        "quantity": 3,
+        "amount_paid": 15000,
+        "amount_owed": 12000
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_sale",
+          "customer_name": "Chinedu Okafor",
+          "product_name": "Noodles",
+          "quantity": 3,
+          "total_amount": 27000,
+          "amount_paid": 15000,
+          "amount_owed": 12000,
+          "follow_up_question": null
+        },
+        "reply": "Chinedu Okafor, 3 cartons of Noodles, paid 15,000, owes 12,000. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "pg-02",
+      "category": "pidgin",
+      "message": "Mama Tope collect 1 bag garri for forty five k, she drop ten five",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_sale",
+        "status": "awaiting_confirmation",
+        "product_name": "Garri",
+        "quantity": 1,
+        "total_amount": 45000,
+        "amount_paid": 10500,
+        "amount_owed": 34500
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_sale",
+          "customer_name": "Mama Tope",
+          "product_name": "Garri",
+          "quantity": 1,
+          "total_amount": 45000,
+          "amount_paid": 10500,
+          "amount_owed": 34500,
+          "follow_up_question": null
+        },
+        "reply": "Mama Tope, 1 bag of Garri, paid 10,500, owes 34,500. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "pg-03",
+      "category": "pidgin",
+      "message": "Baba Sikiru buy 2 keg oil for 56k, he never pay anything",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_sale",
+        "status": "awaiting_confirmation",
+        "product_name": "Groundnut Oil",
+        "quantity": 2,
+        "total_amount": 56000,
+        "amount_paid": 0,
+        "amount_owed": 56000
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_sale",
+          "customer_name": "Baba Sikiru",
+          "product_name": "Groundnut Oil",
+          "quantity": 2,
+          "total_amount": 56000,
+          "amount_paid": 0,
+          "amount_owed": 56000,
+          "follow_up_question": null
+        },
+        "reply": "Baba Sikiru, 2 kegs of Groundnut Oil, paid 0, owes 56,000. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "pg-04",
+      "category": "pidgin",
+      "message": "Alhaja Risikat bring 20k for her debt",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_payment",
+        "status": "awaiting_confirmation",
+        "amount_paid": 20000
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_payment",
+          "customer_name": "Alhaja Risikat",
+          "product_name": null,
+          "quantity": null,
+          "total_amount": null,
+          "amount_paid": 20000,
+          "amount_owed": null,
+          "follow_up_question": null
+        },
+        "reply": "Payment from Alhaja Risikat: 20,000. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "pg-05",
+      "category": "pidgin",
+      "message": "I don buy 15 bag rice enter shop for 900k",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "restock",
+        "status": "awaiting_confirmation",
+        "product_name": "Rice",
+        "quantity": 15,
+        "total_amount": 900000
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "restock",
+          "customer_name": null,
+          "product_name": "Rice",
+          "quantity": 15,
+          "total_amount": 900000,
+          "amount_paid": null,
+          "amount_owed": null,
+          "follow_up_question": null
+        },
+        "reply": "Restock: 15 bags of Rice for 900,000. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "pg-06",
+      "category": "pidgin",
+      "message": "Who dey owe me money for shop?",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "query_debtors",
+        "status": "query",
+        "replyIncludes": [
+          "Mama Tunde"
+        ]
+      },
+      "actual": {
+        "status": "query",
+        "parsed": {
+          "intent": "query_debtors",
+          "customer_name": null,
+          "product_name": null,
+          "quantity": null,
+          "total_amount": null,
+          "amount_paid": null,
+          "amount_owed": null,
+          "follow_up_question": null
+        },
+        "reply": "3 customers owe you a total of ₦70,000:\n- Baba Sikiru: ₦33,000 (last entry: Today)\n- Mama Tunde: ₦25,000 (last entry: 4 days ago)\n- Mama Tope: ₦12,000 (last entry: Today)"
+      }
+    },
+    {
+      "id": "pg-07",
+      "category": "pidgin",
+      "message": "How many keg of oil still dey?",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "query_stock",
+        "status": "query",
+        "product_name": "Groundnut Oil",
+        "replyIncludes": [
+          "Groundnut Oil"
+        ]
+      },
+      "actual": {
+        "status": "query",
+        "parsed": {
+          "intent": "query_stock",
+          "customer_name": null,
+          "product_name": "Groundnut Oil",
+          "quantity": null,
+          "total_amount": null,
+          "amount_paid": null,
+          "amount_owed": null,
+          "follow_up_question": null
+        },
+        "reply": "You have 9 kegs of Groundnut Oil remaining."
+      }
+    },
+    {
+      "id": "yo-01",
+      "category": "yoruba",
+      "message": "Mama Tunde gba apo iresi meji, o san egberun ogoji, o ku egberun meedogun",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_sale",
+        "status": "awaiting_confirmation",
+        "product_name": "Rice",
+        "quantity": 2,
+        "amount_paid": 40000,
+        "amount_owed": 15000
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_sale",
+          "customer_name": "Mama Tunde",
+          "product_name": "Rice",
+          "quantity": 2,
+          "total_amount": 55000,
+          "amount_paid": 40000,
+          "amount_owed": 15000,
+          "follow_up_question": null
+        },
+        "reply": "Mama Tunde, 2 bags of Rice, paid 40,000, owes 15,000. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "yo-02",
+      "category": "yoruba",
+      "message": "Baba Sikiru ra apo ewa kan ni egberun aadota, o san oke kan",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_sale",
+        "status": "awaiting_confirmation",
+        "product_name": "Beans",
+        "quantity": 1,
+        "total_amount": 50000,
+        "amount_paid": 20000,
+        "amount_owed": 30000
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_sale",
+          "customer_name": "Baba Sikiru",
+          "product_name": "Beans",
+          "quantity": 1,
+          "total_amount": 50000,
+          "amount_paid": 20000,
+          "amount_owed": 30000,
+          "follow_up_question": null
+        },
+        "reply": "Baba Sikiru, 1 bag of Beans, paid 20,000, owes 30,000. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "yo-03",
+      "category": "yoruba",
+      "message": "Alhaja Risikat gba keg ororo meta, o san egberun mewa, o ku egberun ogbon",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_sale",
+        "status": "awaiting_confirmation",
+        "product_name": "Groundnut Oil",
+        "quantity": 3,
+        "amount_paid": 10000,
+        "amount_owed": 30000
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_sale",
+          "customer_name": "Alhaja Risikat",
+          "product_name": "Groundnut Oil",
+          "quantity": 3,
+          "total_amount": 40000,
+          "amount_paid": 10000,
+          "amount_owed": 30000,
+          "follow_up_question": null
+        },
+        "reply": "Alhaja Risikat, 3 kegs of Groundnut Oil, paid 10,000, owes 30,000. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "yo-04",
+      "category": "yoruba",
+      "message": "Mama Tope sanwo egberun mejila",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_payment",
+        "status": "awaiting_confirmation",
+        "amount_paid": 12000
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_payment",
+          "customer_name": "Mama Tope",
+          "product_name": null,
+          "quantity": null,
+          "total_amount": null,
+          "amount_paid": 12000,
+          "amount_owed": null,
+          "follow_up_question": null
+        },
+        "reply": "Payment from Mama Tope: 12,000. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "yo-05",
+      "category": "yoruba",
+      "message": "Mo ko apo gari marun wole ni egberun ogorun",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "restock",
+        "status": "awaiting_confirmation",
+        "product_name": "Garri",
+        "quantity": 5,
+        "total_amount": 100000
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "restock",
+          "customer_name": null,
+          "product_name": "Garri",
+          "quantity": 5,
+          "total_amount": 100000,
+          "amount_paid": null,
+          "amount_owed": null,
+          "follow_up_question": null
+        },
+        "reply": "Restock: 5 bags of Garri for 100,000. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "yo-06",
+      "category": "yoruba",
+      "message": "Ta ni o je mi lowo?",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "query_debtors",
+        "status": "query",
+        "replyIncludes": [
+          "Mama Tunde"
+        ]
+      },
+      "actual": {
+        "status": "query",
+        "parsed": {
+          "intent": "query_debtors",
+          "customer_name": null,
+          "product_name": null,
+          "quantity": null,
+          "total_amount": null,
+          "amount_paid": null,
+          "amount_owed": null,
+          "follow_up_question": null
+        },
+        "reply": "3 customers owe you a total of ₦70,000:\n- Baba Sikiru: ₦33,000 (last entry: Today)\n- Mama Tunde: ₦25,000 (last entry: 4 days ago)\n- Mama Tope: ₦12,000 (last entry: Today)"
+      }
+    },
+    {
+      "id": "yo-07",
+      "category": "yoruba",
+      "message": "Apo iresi melo lo ku ninu ile itaja?",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "query_stock",
+        "status": "query",
+        "product_name": "Rice",
+        "replyIncludes": [
+          "Rice"
+        ]
+      },
+      "actual": {
+        "status": "query",
+        "parsed": {
+          "intent": "query_stock",
+          "customer_name": null,
+          "product_name": "Rice",
+          "quantity": null,
+          "total_amount": null,
+          "amount_paid": null,
+          "amount_owed": null,
+          "follow_up_question": null
+        },
+        "reply": "You have 10 bags of Rice remaining."
+      }
+    },
+    {
+      "id": "hd-01",
+      "category": "hard",
+      "message": "Mama Tunde gba 2 bags of iresi, she drop 30k, o ku twenty five thousand",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_sale",
+        "status": "awaiting_confirmation",
+        "product_name": "Rice",
+        "quantity": 2,
+        "amount_paid": 30000,
+        "amount_owed": 25000
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_sale",
+          "customer_name": "Mama Tunde",
+          "product_name": "Rice",
+          "quantity": 2,
+          "total_amount": 55000,
+          "amount_paid": 30000,
+          "amount_owed": 25000,
+          "follow_up_question": null
+        },
+        "reply": "Mama Tunde, 2 bags of Rice, paid 30,000, owes 25,000. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "hd-02",
+      "category": "hard",
+      "message": "Mama T took 1 bag of rice, paid 30k, owes 5k",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_sale",
+        "status": "awaiting_customer_choice",
+        "product_name": "Rice",
+        "quantity": 1,
+        "amount_paid": 30000,
+        "amount_owed": 5000,
+        "replyIncludes": [
+          "Mama Tope",
+          "Mama Tunde"
+        ]
+      },
+      "actual": {
+        "status": "awaiting_customer_choice",
+        "parsed": {
+          "intent": "record_sale",
+          "customer_name": "Mama T",
+          "product_name": "Rice",
+          "quantity": 1,
+          "total_amount": 35000,
+          "amount_paid": 30000,
+          "amount_owed": 5000,
+          "follow_up_question": null
+        },
+        "reply": "Which customer did you mean?\n1. Mama Tope\n2. Mama Tunde\nReply with the name or number (or NO to cancel)."
+      }
+    },
+    {
+      "id": "hd-03",
+      "category": "hard",
+      "message": "Mama T paid 10k",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_payment",
+        "status": "awaiting_customer_choice",
+        "amount_paid": 10000,
+        "replyIncludes": [
+          "Mama Tope",
+          "Mama Tunde"
+        ]
+      },
+      "actual": {
+        "status": "awaiting_customer_choice",
+        "parsed": {
+          "intent": "record_payment",
+          "customer_name": "Mama T",
+          "product_name": null,
+          "quantity": null,
+          "total_amount": null,
+          "amount_paid": 10000,
+          "amount_owed": null,
+          "follow_up_question": null
+        },
+        "reply": "Which customer made this payment?\n1. Mama Tope\n2. Mama Tunde\nReply with the name or number (or NO to cancel)."
+      }
+    },
+    {
+      "id": "hd-04",
+      "category": "hard",
+      "message": "Uncle Femi bought 1 carton of noodles for 9.5k, paid 5k, owes 4.5k",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "record_sale",
+        "status": "awaiting_confirmation",
+        "product_name": "Noodles",
+        "quantity": 1,
+        "total_amount": 9500,
+        "amount_paid": 5000,
+        "amount_owed": 4500,
+        "replyIncludes": [
+          "Uncle Femi",
+          "new customer"
+        ]
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_sale",
+          "customer_name": "Uncle Femi",
+          "product_name": "Noodles",
+          "quantity": 1,
+          "total_amount": 9500,
+          "amount_paid": 5000,
+          "amount_owed": 4500,
+          "follow_up_question": null
+        },
+        "reply": "Uncle Femi (new customer), 1 carton of Noodles, paid 5,000, owes 4,500. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "hd-05",
+      "category": "hard",
+      "message": "Mama Tunde took 2 bags of rice",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "unclear",
+        "status": "clarify"
+      },
+      "actual": {
+        "status": "clarify",
+        "parsed": {
+          "intent": "unclear",
+          "customer_name": "Mama Tunde",
+          "product_name": "Rice",
+          "quantity": 2,
+          "total_amount": null,
+          "amount_paid": null,
+          "amount_owed": null,
+          "follow_up_question": "How much was the total amount and how much did she pay?"
+        },
+        "reply": "How much was the total amount and how much did she pay?"
+      }
+    },
+    {
+      "id": "hd-06",
+      "category": "hard",
+      "message": "Baba Sikiru bought 1 bag of rice for 60k, paid 30k, owes 20k",
+      "ok": false,
+      "failures": [
+        "status: expected \"clarify\", got \"awaiting_confirmation\""
+      ],
+      "expected": {
+        "allowedIntents": [
+          "record_sale",
+          "unclear"
+        ],
+        "status": "clarify"
+      },
+      "actual": {
+        "status": "awaiting_confirmation",
+        "parsed": {
+          "intent": "record_sale",
+          "customer_name": "Baba Sikiru",
+          "product_name": "Rice",
+          "quantity": 1,
+          "total_amount": 50000,
+          "amount_paid": 30000,
+          "amount_owed": 20000,
+          "follow_up_question": null
+        },
+        "reply": "Baba Sikiru, 1 bag of Rice, paid 30,000, owes 20,000. Reply YES to save or NO to cancel."
+      }
+    },
+    {
+      "id": "hd-07",
+      "category": "hard",
+      "message": "Mama Tunde bought 2 bags of sugar for 40k",
+      "ok": false,
+      "failures": [
+        "reply missing \"Available items\""
+      ],
+      "expected": {
+        "allowedIntents": [
+          "record_sale",
+          "unclear"
+        ],
+        "status": "clarify",
+        "replyIncludes": [
+          "Available items"
+        ]
+      },
+      "actual": {
+        "status": "clarify",
+        "parsed": {
+          "intent": "unclear",
+          "customer_name": "Mama Tunde",
+          "product_name": "sugar",
+          "quantity": 2,
+          "total_amount": 40000,
+          "amount_paid": null,
+          "amount_owed": null,
+          "follow_up_question": "Sugar is not a recognized product. Did you mean Beans, Garri, Groundnut Oil, Noodles, or Rice?"
+        },
+        "reply": "Sugar is not a recognized product. Did you mean Beans, Garri, Groundnut Oil, Noodles, or Rice?"
+      }
+    },
+    {
+      "id": "hd-08",
+      "category": "hard",
+      "message": "Good morning, how are you today?",
+      "ok": true,
+      "failures": [],
+      "expected": {
+        "intent": "unclear",
+        "status": "clarify"
+      },
+      "actual": {
+        "status": "clarify",
+        "parsed": {
+          "intent": "unclear",
+          "customer_name": null,
+          "product_name": null,
+          "quantity": null,
+          "total_amount": null,
+          "amount_paid": null,
+          "amount_owed": null,
+          "follow_up_question": "Good morning! How can I help you with your sales or stock today?"
+        },
+        "reply": "Good morning! How can I help you with your sales or stock today?"
+      }
+    }
+  ]
+}

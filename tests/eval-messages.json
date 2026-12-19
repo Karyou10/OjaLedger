@@ -1,0 +1,356 @@
+[
+  {
+    "id": "en-01",
+    "category": "english",
+    "message": "Mama Tunde took 2 bags of rice, paid 40k, owes 25k.",
+    "expected": {
+      "intent": "record_sale",
+      "status": "awaiting_confirmation",
+      "product_name": "Rice",
+      "quantity": 2,
+      "amount_paid": 40000,
+      "amount_owed": 25000
+    }
+  },
+  {
+    "id": "en-02",
+    "category": "english",
+    "message": "Baba Sikiru bought 1 bag of garri for forty eight thousand, paid twenty thousand.",
+    "expected": {
+      "intent": "record_sale",
+      "status": "awaiting_confirmation",
+      "product_name": "Garri",
+      "quantity": 1,
+      "total_amount": 48000,
+      "amount_paid": 20000,
+      "amount_owed": 28000
+    }
+  },
+  {
+    "id": "en-03",
+    "category": "english",
+    "message": "Alhaja Risikat bought 2 kegs of groundnut oil for N56000 cash",
+    "expected": {
+      "intent": "record_sale",
+      "status": "awaiting_confirmation",
+      "product_name": "Groundnut Oil",
+      "quantity": 2,
+      "total_amount": 56000,
+      "amount_paid": 56000,
+      "amount_owed": 0
+    }
+  },
+  {
+    "id": "en-04",
+    "category": "english",
+    "message": "Chinedu took 1 bag of beans for ₦75,000 on credit",
+    "expected": {
+      "intent": "record_sale",
+      "status": "awaiting_confirmation",
+      "product_name": "Beans",
+      "quantity": 1,
+      "total_amount": 75000,
+      "amount_paid": 0,
+      "amount_owed": 75000
+    }
+  },
+  {
+    "id": "en-05",
+    "category": "english",
+    "message": "Baba Sikiru paid 15k towards his debt",
+    "expected": {
+      "intent": "record_payment",
+      "status": "awaiting_confirmation",
+      "amount_paid": 15000
+    }
+  },
+  {
+    "id": "en-06",
+    "category": "english",
+    "message": "Restocked 12 cartons of noodles",
+    "expected": {
+      "intent": "restock",
+      "status": "awaiting_confirmation",
+      "product_name": "Noodles",
+      "quantity": 12
+    }
+  },
+  {
+    "id": "en-07",
+    "category": "english",
+    "message": "Who owes me money?",
+    "expected": {
+      "intent": "query_debtors",
+      "status": "query",
+      "replyIncludes": ["Mama Tunde", "Baba Sikiru"]
+    }
+  },
+  {
+    "id": "en-08",
+    "category": "english",
+    "message": "How many bags of rice remain?",
+    "expected": {
+      "intent": "query_stock",
+      "status": "query",
+      "product_name": "Rice",
+      "replyIncludes": ["Rice"]
+    }
+  },
+  {
+    "id": "pg-01",
+    "category": "pidgin",
+    "message": "Chinedu carry 3 carton indomie, drop 15k, remain 12k",
+    "expected": {
+      "intent": "record_sale",
+      "status": "awaiting_confirmation",
+      "product_name": "Noodles",
+      "quantity": 3,
+      "amount_paid": 15000,
+      "amount_owed": 12000
+    }
+  },
+  {
+    "id": "pg-02",
+    "category": "pidgin",
+    "message": "Mama Tope collect 1 bag garri for forty five k, she drop ten five",
+    "expected": {
+      "intent": "record_sale",
+      "status": "awaiting_confirmation",
+      "product_name": "Garri",
+      "quantity": 1,
+      "total_amount": 45000,
+      "amount_paid": 10500,
+      "amount_owed": 34500
+    }
+  },
+  {
+    "id": "pg-03",
+    "category": "pidgin",
+    "message": "Baba Sikiru buy 2 keg oil for 56k, he never pay anything",
+    "expected": {
+      "intent": "record_sale",
+      "status": "awaiting_confirmation",
+      "product_name": "Groundnut Oil",
+      "quantity": 2,
+      "total_amount": 56000,
+      "amount_paid": 0,
+      "amount_owed": 56000
+    }
+  },
+  {
+    "id": "pg-04",
+    "category": "pidgin",
+    "message": "Alhaja Risikat bring 20k for her debt",
+    "expected": {
+      "intent": "record_payment",
+      "status": "awaiting_confirmation",
+      "amount_paid": 20000
+    }
+  },
+  {
+    "id": "pg-05",
+    "category": "pidgin",
+    "message": "I don buy 15 bag rice enter shop for 900k",
+    "expected": {
+      "intent": "restock",
+      "status": "awaiting_confirmation",
+      "product_name": "Rice",
+      "quantity": 15,
+      "total_amount": 900000
+    }
+  },
+  {
+    "id": "pg-06",
+    "category": "pidgin",
+    "message": "Who dey owe me money for shop?",
+    "expected": {
+      "intent": "query_debtors",
+      "status": "query",
+      "replyIncludes": ["Mama Tunde"]
+    }
+  },
+  {
+    "id": "pg-07",
+    "category": "pidgin",
+    "message": "How many keg of oil still dey?",
+    "expected": {
+      "intent": "query_stock",
+      "status": "query",
+      "product_name": "Groundnut Oil",
+      "replyIncludes": ["Groundnut Oil"]
+    }
+  },
+  {
+    "id": "yo-01",
+    "category": "yoruba",
+    "message": "Mama Tunde gba apo iresi meji, o san egberun ogoji, o ku egberun meedogun",
+    "expected": {
+      "intent": "record_sale",
+      "status": "awaiting_confirmation",
+      "product_name": "Rice",
+      "quantity": 2,
+      "amount_paid": 40000,
+      "amount_owed": 15000
+    }
+  },
+  {
+    "id": "yo-02",
+    "category": "yoruba",
+    "message": "Baba Sikiru ra apo ewa kan ni egberun aadota, o san oke kan",
+    "expected": {
+      "intent": "record_sale",
+      "status": "awaiting_confirmation",
+      "product_name": "Beans",
+      "quantity": 1,
+      "total_amount": 50000,
+      "amount_paid": 20000,
+      "amount_owed": 30000
+    }
+  },
+  {
+    "id": "yo-03",
+    "category": "yoruba",
+    "message": "Alhaja Risikat gba keg ororo meta, o san egberun mewa, o ku egberun ogbon",
+    "expected": {
+      "intent": "record_sale",
+      "status": "awaiting_confirmation",
+      "product_name": "Groundnut Oil",
+      "quantity": 3,
+      "amount_paid": 10000,
+      "amount_owed": 30000
+    }
+  },
+  {
+    "id": "yo-04",
+    "category": "yoruba",
+    "message": "Mama Tope sanwo egberun mejila",
+    "expected": {
+      "intent": "record_payment",
+      "status": "awaiting_confirmation",
+      "amount_paid": 12000
+    }
+  },
+  {
+    "id": "yo-05",
+    "category": "yoruba",
+    "message": "Mo ko apo gari marun wole ni egberun ogorun",
+    "expected": {
+      "intent": "restock",
+      "status": "awaiting_confirmation",
+      "product_name": "Garri",
+      "quantity": 5,
+      "total_amount": 100000
+    }
+  },
+  {
+    "id": "yo-06",
+    "category": "yoruba",
+    "message": "Ta ni o je mi lowo?",
+    "expected": {
+      "intent": "query_debtors",
+      "status": "query",
+      "replyIncludes": ["Mama Tunde"]
+    }
+  },
+  {
+    "id": "yo-07",
+    "category": "yoruba",
+    "message": "Apo iresi melo lo ku ninu ile itaja?",
+    "expected": {
+      "intent": "query_stock",
+      "status": "query",
+      "product_name": "Rice",
+      "replyIncludes": ["Rice"]
+    }
+  },
+  {
+    "id": "hd-01",
+    "category": "hard",
+    "message": "Mama Tunde gba 2 bags of iresi, she drop 30k, o ku twenty five thousand",
+    "expected": {
+      "intent": "record_sale",
+      "status": "awaiting_confirmation",
+      "product_name": "Rice",
+      "quantity": 2,
+      "amount_paid": 30000,
+      "amount_owed": 25000
+    }
+  },
+  {
+    "id": "hd-02",
+    "category": "hard",
+    "message": "Mama T took 1 bag of rice, paid 30k, owes 5k",
+    "expected": {
+      "intent": "record_sale",
+      "status": "awaiting_customer_choice",
+      "product_name": "Rice",
+      "quantity": 1,
+      "amount_paid": 30000,
+      "amount_owed": 5000,
+      "replyIncludes": ["Mama Tope", "Mama Tunde"]
+    }
+  },
+  {
+    "id": "hd-03",
+    "category": "hard",
+    "message": "Mama T paid 10k",
+    "expected": {
+      "intent": "record_payment",
+      "status": "awaiting_customer_choice",
+      "amount_paid": 10000,
+      "replyIncludes": ["Mama Tope", "Mama Tunde"]
+    }
+  },
+  {
+    "id": "hd-04",
+    "category": "hard",
+    "message": "Uncle Femi bought 1 carton of noodles for 9.5k, paid 5k, owes 4.5k",
+    "expected": {
+      "intent": "record_sale",
+      "status": "awaiting_confirmation",
+      "product_name": "Noodles",
+      "quantity": 1,
+      "total_amount": 9500,
+      "amount_paid": 5000,
+      "amount_owed": 4500,
+      "replyIncludes": ["Uncle Femi", "new customer"]
+    }
+  },
+  {
+    "id": "hd-05",
+    "category": "hard",
+    "message": "Mama Tunde took 2 bags of rice",
+    "expected": {
+      "intent": "unclear",
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "hd-06",
+    "category": "hard",
+    "message": "Baba Sikiru bought 1 bag of rice for 60k, paid 30k, owes 20k",
+    "expected": {
+      "allowedIntents": ["record_sale", "unclear"],
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "hd-07",
+    "category": "hard",
+    "message": "Mama Tunde bought 2 bags of sugar for 40k",
+    "expected": {
+      "allowedIntents": ["record_sale", "unclear"],
+      "status": "clarify",
+      "replyIncludes": ["Available items"]
+    }
+  },
+  {
+    "id": "hd-08",
+    "category": "hard",
+    "message": "Good morning, how are you today?",
+    "expected": {
+      "intent": "unclear",
+      "status": "clarify"
+    }
+  }
+]

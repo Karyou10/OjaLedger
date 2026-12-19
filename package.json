@@ -11,7 +11,8 @@
     "test:parser": "node scripts/test-parser.mjs",
     "test:queries": "node scripts/test-queries.mjs",
     "test:webhook": "node scripts/test-twilio-webhook.mjs",
-    "test:voice": "node scripts/test-voice.mjs"
+    "test:voice": "node scripts/test-voice.mjs",
+    "eval": "node scripts/run-eval.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.11.1",

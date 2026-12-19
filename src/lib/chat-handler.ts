@@ -6,14 +6,16 @@ import {
   resolveSaleAmounts,
   saveConfirmedAction,
 } from "@/lib/ledger";
-import { parseTraderMessage } from "@/lib/parser";
+import { parseTraderAudioMessage, parseTraderMessage } from "@/lib/parser";
 import { answerDebtorsQuery, answerStockQuery } from "@/lib/queries";
 import { getSupabaseClient } from "@/lib/supabase";
 import type {
+  Customer,
   ParsedMessage,
   PendingActionPayload,
   PendingConfirmationRow,
   PendingState,
+  Product,
 } from "@/lib/types";
 
 const YES_WORDS = new Set(["yes", "y", "ok", "okay", "confirm", "beeni", "bẹ́ẹ̀ni"]);
@@ -82,37 +84,31 @@ export interface IncomingMessageResult {
     | "query"
     | "clarify";
   parsed?: ParsedMessage;
+  transcript?: string;
 }
 
-/**
- * Shared backend entry point for both Web Chat (/api/chat) and WhatsApp (/api/webhook/twilio).
- */
-export async function handleIncomingMessage(input: {
-  senderId: string;
-  text: string;
-  transcript?: string | null;
-}): Promise<IncomingMessageResult> {
-  const senderId = input.senderId.trim();
-  const text = input.text.trim();
+function withTranscriptPrefix(reply: string, transcript?: string | null): string {
+  if (!transcript) return reply;
+  if (reply.startsWith('Heard: "')) return reply;
+  return `Heard: "${transcript}"\n\n${reply}`;
+}
 
-  if (!senderId || !text) {
-    return {
-      status: "clarify",
-      reply: "Please type a message to record a sale, payment, restock, or question.",
-    };
-  }
-
-  const pending = await getPending(senderId);
+async function handlePendingState(
+  senderId: string,
+  pending: PendingConfirmationRow,
+  text: string,
+  transcript?: string | null
+): Promise<IncomingMessageResult> {
   const normalized = normalizeReply(text);
 
-  // Step 1: Handle an active YES/NO confirmation
-  if (pending?.state === "awaiting_confirmation") {
+  if (pending.state === "awaiting_confirmation") {
     if (YES_WORDS.has(normalized)) {
       const saved = await saveConfirmedAction(pending.payload, pending.raw_message);
       await clearPending(senderId);
       return {
         status: "saved",
-        reply: saved.reply,
+        reply: withTranscriptPrefix(saved.reply, transcript),
+        transcript: transcript ?? undefined,
       };
     }
 
@@ -120,81 +116,98 @@ export async function handleIncomingMessage(input: {
       await clearPending(senderId);
       return {
         status: "cancelled",
-        reply: "Cancelled. Nothing was saved.",
+        reply: withTranscriptPrefix("Cancelled. Nothing was saved.", transcript),
+        transcript: transcript ?? undefined,
       };
     }
 
     return {
       status: "awaiting_confirmation",
-      reply: `You have a pending entry waiting:\n${formatConfirmationMessage(pending.payload)}`,
+      reply: withTranscriptPrefix(
+        `You have a pending entry waiting:\n${formatConfirmationMessage(pending.payload)}`,
+        transcript
+      ),
+      transcript: transcript ?? undefined,
     };
   }
 
-  // Step 2: Handle an active ambiguous-customer disambiguation
-  if (pending?.state === "awaiting_customer_choice") {
-    if (NO_WORDS.has(normalized)) {
-      await clearPending(senderId);
-      return {
-        status: "cancelled",
-        reply: "Cancelled. Nothing was saved.",
-      };
-    }
-
-    const candidates = pending.payload.candidate_customers ?? [];
-    const numChoice = Number.parseInt(normalized, 10);
-    let chosen =
-      Number.isInteger(numChoice) &&
-      numChoice >= 1 &&
-      numChoice <= candidates.length
-        ? candidates[numChoice - 1]
-        : candidates.find((c) => c.name.toLowerCase() === normalized);
-
-    if (!chosen) {
-      const partialMatches = candidates.filter((c) =>
-        c.name.toLowerCase().includes(normalized)
-      );
-      if (partialMatches.length === 1) {
-        chosen = partialMatches[0];
-      }
-    }
-
-    if (!chosen) {
-      const options = candidates.map((c, idx) => `${idx + 1}. ${c.name}`).join("\n");
-      return {
-        status: "awaiting_customer_choice",
-        reply: `Please pick one customer (name or number), or reply NO to cancel:\n${options}`,
-      };
-    }
-
-    const updatedPayload: PendingActionPayload = {
-      ...pending.payload,
-      customer_id: chosen.id,
-      customer_name: chosen.name,
-      is_new_customer: false,
-      candidate_customers: undefined,
-    };
-
-    await setPending(senderId, "awaiting_confirmation", updatedPayload, pending.raw_message);
+  // awaiting_customer_choice
+  if (NO_WORDS.has(normalized)) {
+    await clearPending(senderId);
     return {
-      status: "awaiting_confirmation",
-      reply: formatConfirmationMessage(updatedPayload),
+      status: "cancelled",
+      reply: withTranscriptPrefix("Cancelled. Nothing was saved.", transcript),
+      transcript: transcript ?? undefined,
     };
   }
 
-  // Step 3: Parse a brand-new trader message
-  const catalog = await loadCatalog();
-  const parsed = await parseTraderMessage(text, {
-    customers: catalog.customers,
-    products: catalog.products,
-  });
+  const candidates = pending.payload.candidate_customers ?? [];
+  const numChoice = Number.parseInt(normalized, 10);
+  let chosen =
+    Number.isInteger(numChoice) &&
+    numChoice >= 1 &&
+    numChoice <= candidates.length
+      ? candidates[numChoice - 1]
+      : candidates.find((c) => c.name.toLowerCase() === normalized);
+
+  if (!chosen) {
+    const partialMatches = candidates.filter((c) =>
+      c.name.toLowerCase().includes(normalized)
+    );
+    if (partialMatches.length === 1) {
+      chosen = partialMatches[0];
+    }
+  }
+
+  if (!chosen) {
+    const options = candidates.map((c, idx) => `${idx + 1}. ${c.name}`).join("\n");
+    return {
+      status: "awaiting_customer_choice",
+      reply: withTranscriptPrefix(
+        `Please pick one customer (name or number), or reply NO to cancel:\n${options}`,
+        transcript
+      ),
+      transcript: transcript ?? undefined,
+    };
+  }
+
+  const updatedPayload: PendingActionPayload = {
+    ...pending.payload,
+    customer_id: chosen.id,
+    customer_name: chosen.name,
+    is_new_customer: false,
+    candidate_customers: undefined,
+  };
+
+  await setPending(senderId, "awaiting_confirmation", updatedPayload, pending.raw_message);
+  return {
+    status: "awaiting_confirmation",
+    reply: formatConfirmationMessage(updatedPayload),
+    transcript: transcript ?? undefined,
+  };
+}
+
+/**
+ * Shared downstream pipeline for both text messages and transcribed voice notes.
+ */
+async function processParsedMessage(args: {
+  senderId: string;
+  rawMessage: string;
+  parsed: ParsedMessage;
+  catalog: { customers: Customer[]; products: Product[] };
+  transcript?: string | null;
+}): Promise<IncomingMessageResult> {
+  const { senderId, rawMessage, parsed, catalog, transcript } = args;
 
   if (parsed.intent === "unclear") {
+    const baseReply =
+      parsed.follow_up_question ??
+      "I did not catch all the details. Please state the customer, item, quantity, and amount.";
     return {
       status: "clarify",
       parsed,
-      reply:
-        parsed.follow_up_question ??
-        "I did not catch all the details. Please state the customer, item, quantity, and amount.",
+      transcript: transcript ?? undefined,
+      reply: withTranscriptPrefix(baseReply, transcript),
     };
   }
 
@@ -203,7 +216,8 @@ export async function handleIncomingMessage(input: {
     return {
       status: "query",
       parsed,
-      reply,
+      transcript: transcript ?? undefined,
+      reply: withTranscriptPrefix(reply, transcript),
     };
   }
 
@@ -212,7 +226,8 @@ export async function handleIncomingMessage(input: {
     return {
       status: "query",
       parsed,
-      reply,
+      transcript: transcript ?? undefined,
+      reply: withTranscriptPrefix(reply, transcript),
     };
   }
 
@@ -221,7 +236,8 @@ export async function handleIncomingMessage(input: {
       return {
         status: "clarify",
         parsed,
-        reply: "Which item did the customer buy?",
+        transcript: transcript ?? undefined,
+        reply: withTranscriptPrefix("Which item did the customer buy?", transcript),
       };
     }
 
@@ -231,7 +247,11 @@ export async function handleIncomingMessage(input: {
       return {
         status: "clarify",
         parsed,
-        reply: `I don't have "${parsed.product_name}" in your stock list. Available items: ${known}.`,
+        transcript: transcript ?? undefined,
+        reply: withTranscriptPrefix(
+          `I don't have "${parsed.product_name}" in your stock list. Available items: ${known}.`,
+          transcript
+        ),
       };
     }
     if (productMatch.status === "ambiguous") {
@@ -239,7 +259,8 @@ export async function handleIncomingMessage(input: {
       return {
         status: "clarify",
         parsed,
-        reply: `Which item did you mean: ${names}?`,
+        transcript: transcript ?? undefined,
+        reply: withTranscriptPrefix(`Which item did you mean: ${names}?`, transcript),
       };
     }
 
@@ -248,7 +269,11 @@ export async function handleIncomingMessage(input: {
       return {
         status: "clarify",
         parsed,
-        reply: `How many ${productMatch.product.unit}s of ${productMatch.product.name} were sold?`,
+        transcript: transcript ?? undefined,
+        reply: withTranscriptPrefix(
+          `How many ${productMatch.product.unit}s of ${productMatch.product.name} were sold?`,
+          transcript
+        ),
       };
     }
 
@@ -257,7 +282,8 @@ export async function handleIncomingMessage(input: {
       return {
         status: "clarify",
         parsed,
-        reply: amounts.question,
+        transcript: transcript ?? undefined,
+        reply: withTranscriptPrefix(amounts.question, transcript),
       };
     }
 
@@ -266,7 +292,11 @@ export async function handleIncomingMessage(input: {
       return {
         status: "clarify",
         parsed,
-        reply: "Who took the goods on credit? Please include the customer's name.",
+        transcript: transcript ?? undefined,
+        reply: withTranscriptPrefix(
+          "Who took the goods on credit? Please include the customer's name.",
+          transcript
+        ),
       };
     }
 
@@ -293,16 +323,20 @@ export async function handleIncomingMessage(input: {
           total_amount: amounts.total,
           amount_paid: amounts.paid,
           amount_owed: amounts.owed,
-          transcript: input.transcript ?? null,
+          transcript: transcript ?? null,
         };
-        await setPending(senderId, "awaiting_customer_choice", draftPayload, text);
+        await setPending(senderId, "awaiting_customer_choice", draftPayload, rawMessage);
         const options = custMatch.candidates
           .map((c, idx) => `${idx + 1}. ${c.name}`)
           .join("\n");
         return {
           status: "awaiting_customer_choice",
           parsed,
-          reply: `Which customer did you mean?\n${options}\nReply with the name or number (or NO to cancel).`,
+          transcript: transcript ?? undefined,
+          reply: withTranscriptPrefix(
+            `Which customer did you mean?\n${options}\nReply with the name or number (or NO to cancel).`,
+            transcript
+          ),
         };
       }
       if (custMatch.status === "matched") {
@@ -326,13 +360,14 @@ export async function handleIncomingMessage(input: {
       total_amount: amounts.total,
       amount_paid: amounts.paid,
       amount_owed: amounts.owed,
-      transcript: input.transcript ?? null,
+      transcript: transcript ?? null,
     };
 
-    await setPending(senderId, "awaiting_confirmation", payload, text);
+    await setPending(senderId, "awaiting_confirmation", payload, rawMessage);
     return {
       status: "awaiting_confirmation",
       parsed,
+      transcript: transcript ?? undefined,
       reply: formatConfirmationMessage(payload),
     };
   }
@@ -343,7 +378,8 @@ export async function handleIncomingMessage(input: {
       return {
         status: "clarify",
         parsed,
-        reply: "How much did the customer pay?",
+        transcript: transcript ?? undefined,
+        reply: withTranscriptPrefix("How much did the customer pay?", transcript),
       };
     }
 
@@ -351,7 +387,8 @@ export async function handleIncomingMessage(input: {
       return {
         status: "clarify",
         parsed,
-        reply: "Which customer made this payment?",
+        transcript: transcript ?? undefined,
+        reply: withTranscriptPrefix("Which customer made this payment?", transcript),
       };
     }
 
@@ -373,16 +410,20 @@ export async function handleIncomingMessage(input: {
         total_amount: amountPaid,
         amount_paid: amountPaid,
         amount_owed: 0,
-        transcript: input.transcript ?? null,
+        transcript: transcript ?? null,
       };
-      await setPending(senderId, "awaiting_customer_choice", draftPayload, text);
+      await setPending(senderId, "awaiting_customer_choice", draftPayload, rawMessage);
       const options = custMatch.candidates
         .map((c, idx) => `${idx + 1}. ${c.name}`)
         .join("\n");
       return {
         status: "awaiting_customer_choice",
         parsed,
-        reply: `Which customer made this payment?\n${options}\nReply with the name or number (or NO to cancel).`,
+        transcript: transcript ?? undefined,
+        reply: withTranscriptPrefix(
+          `Which customer made this payment?\n${options}\nReply with the name or number (or NO to cancel).`,
+          transcript
+        ),
       };
     }
 
@@ -399,13 +440,14 @@ export async function handleIncomingMessage(input: {
       total_amount: amountPaid,
       amount_paid: amountPaid,
       amount_owed: 0,
-      transcript: input.transcript ?? null,
+      transcript: transcript ?? null,
     };
 
-    await setPending(senderId, "awaiting_confirmation", payload, text);
+    await setPending(senderId, "awaiting_confirmation", payload, rawMessage);
     return {
       status: "awaiting_confirmation",
       parsed,
+      transcript: transcript ?? undefined,
       reply: formatConfirmationMessage(payload),
     };
   }
@@ -415,7 +457,8 @@ export async function handleIncomingMessage(input: {
     return {
       status: "clarify",
       parsed,
-      reply: "Which item did you restock?",
+      transcript: transcript ?? undefined,
+      reply: withTranscriptPrefix("Which item did you restock?", transcript),
     };
   }
 
@@ -425,7 +468,11 @@ export async function handleIncomingMessage(input: {
     return {
       status: "clarify",
       parsed,
-      reply: `I don't have "${parsed.product_name}" in your stock list. Available items: ${known}.`,
+      transcript: transcript ?? undefined,
+      reply: withTranscriptPrefix(
+        `I don't have "${parsed.product_name}" in your stock list. Available items: ${known}.`,
+        transcript
+      ),
     };
   }
   if (productMatch.status === "ambiguous") {
@@ -433,7 +480,8 @@ export async function handleIncomingMessage(input: {
     return {
       status: "clarify",
       parsed,
-      reply: `Which item did you restock: ${names}?`,
+      transcript: transcript ?? undefined,
+      reply: withTranscriptPrefix(`Which item did you restock: ${names}?`, transcript),
     };
   }
 
@@ -441,7 +489,11 @@ export async function handleIncomingMessage(input: {
     return {
       status: "clarify",
       parsed,
-      reply: `How many ${productMatch.product.unit}s of ${productMatch.product.name} did you restock?`,
+      transcript: transcript ?? undefined,
+      reply: withTranscriptPrefix(
+        `How many ${productMatch.product.unit}s of ${productMatch.product.name} did you restock?`,
+        transcript
+      ),
     };
   }
 
@@ -458,13 +510,98 @@ export async function handleIncomingMessage(input: {
     total_amount: restockCost,
     amount_paid: restockCost,
     amount_owed: 0,
-    transcript: input.transcript ?? null,
+    transcript: transcript ?? null,
   };
 
-  await setPending(senderId, "awaiting_confirmation", payload, text);
+  await setPending(senderId, "awaiting_confirmation", payload, rawMessage);
   return {
     status: "awaiting_confirmation",
     parsed,
+    transcript: transcript ?? undefined,
     reply: formatConfirmationMessage(payload),
   };
+}
+
+/**
+ * Shared backend entry point for text messages (Web Chat & Twilio WhatsApp).
+ */
+export async function handleIncomingMessage(input: {
+  senderId: string;
+  text: string;
+  transcript?: string | null;
+}): Promise<IncomingMessageResult> {
+  const senderId = input.senderId.trim();
+  const text = input.text.trim();
+
+  if (!senderId || !text) {
+    return {
+      status: "clarify",
+      reply: "Please type a message to record a sale, payment, restock, or question.",
+    };
+  }
+
+  const pending = await getPending(senderId);
+  if (pending) {
+    return handlePendingState(senderId, pending, text, input.transcript);
+  }
+
+  const catalog = await loadCatalog();
+  const parsed = await parseTraderMessage(text, {
+    customers: catalog.customers,
+    products: catalog.products,
+  });
+
+  return processParsedMessage({
+    senderId,
+    rawMessage: text,
+    parsed,
+    catalog,
+    transcript: input.transcript,
+  });
+}
+
+/**
+ * Shared backend entry point for voice notes (Web Chat audio & Twilio MediaUrl0).
+ * Uses a single Gemini call to transcribe and extract JSON, then runs the exact
+ * same confirmation, matching, and save pipeline as text messages.
+ */
+export async function handleIncomingAudioMessage(input: {
+  senderId: string;
+  audioBuffer: Buffer;
+  mimeType: string;
+}): Promise<IncomingMessageResult> {
+  const senderId = input.senderId.trim();
+  if (!senderId) {
+    return {
+      status: "clarify",
+      reply: "Missing sender ID for voice note.",
+    };
+  }
+
+  const [pending, catalog] = await Promise.all([
+    getPending(senderId),
+    loadCatalog(),
+  ]);
+
+  const { transcript, parsed } = await parseTraderAudioMessage(
+    input.audioBuffer,
+    input.mimeType,
+    {
+      customers: catalog.customers,
+      products: catalog.products,
+    }
+  );
+
+  // Allow confirming or cancelling a pending entry by voice too
+  if (pending) {
+    return handlePendingState(senderId, pending, transcript, transcript);
+  }
+
+  return processParsedMessage({
+    senderId,
+    rawMessage: `[voice] ${transcript}`,
+    parsed,
+    catalog,
+    transcript,
+  });
 }

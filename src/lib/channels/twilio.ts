@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { MAX_AUDIO_BYTES, normalizeAudioMimeType } from "@/lib/parser";
 import type {
   IncomingChannelMessage,
   MessagingChannelAdapter,
@@ -182,3 +183,69 @@ export const twilioWhatsAppAdapter: MessagingChannelAdapter = {
     }
   },
 };
+
+/**
+ * Downloads an audio media file from Twilio's MediaUrl0 using Account SID and
+ * Auth Token as HTTP Basic Authentication (in case media protection is enabled).
+ */
+export async function downloadTwilioMedia(
+  mediaUrl: string,
+  options?: { accountSid?: string | null; fallbackContentType?: string | null }
+): Promise<{ buffer: Buffer; mimeType: string }> {
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(mediaUrl);
+  } catch {
+    throw new Error("Invalid Twilio MediaUrl0.");
+  }
+
+  if (parsedUrl.protocol !== "https:") {
+    throw new Error("Twilio MediaUrl0 must use HTTPS.");
+  }
+
+  const candidateSid = options?.accountSid?.trim();
+  const accountSid =
+    candidateSid && /^AC[a-f0-9]{32}$/i.test(candidateSid)
+      ? candidateSid
+      : process.env.TWILIO_ACCOUNT_SID?.trim();
+  const authToken = process.env.TWILIO_AUTH_TOKEN?.trim();
+
+  const headers: Record<string, string> = {};
+  if (accountSid && authToken) {
+    const authHeader = Buffer.from(`${accountSid}:${authToken}`).toString("base64");
+    headers.Authorization = `Basic ${authHeader}`;
+  }
+
+  const response = await fetch(mediaUrl, {
+    method: "GET",
+    headers,
+    redirect: "follow",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed downloading Twilio audio (HTTP ${response.status}).`);
+  }
+
+  const arrayBuffer = await response.arrayBuffer();
+  if (arrayBuffer.byteLength === 0) {
+    throw new Error("Downloaded Twilio audio file is empty.");
+  }
+  if (arrayBuffer.byteLength > MAX_AUDIO_BYTES) {
+    throw new Error("Voice note is too large (max 10 MB).");
+  }
+
+  const responseType = response.headers.get("content-type") || "";
+  const candidateMime = responseType.toLowerCase().startsWith("audio/")
+    ? responseType
+    : options?.fallbackContentType || responseType;
+  const mimeType = normalizeAudioMimeType(candidateMime);
+
+  if (!mimeType.startsWith("audio/")) {
+    throw new Error(`Downloaded media is not audio (${candidateMime || "unknown"}).`);
+  }
+
+  return {
+    buffer: Buffer.from(arrayBuffer),
+    mimeType,
+  };
+}

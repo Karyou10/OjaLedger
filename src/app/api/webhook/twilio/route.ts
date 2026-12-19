@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
-import { twilioWhatsAppAdapter } from "@/lib/channels/twilio";
-import { handleIncomingMessage } from "@/lib/chat-handler";
+import {
+  downloadTwilioMedia,
+  twilioWhatsAppAdapter,
+} from "@/lib/channels/twilio";
+import {
+  handleIncomingAudioMessage,
+  handleIncomingMessage,
+} from "@/lib/chat-handler";
 
 export const dynamic = "force-dynamic";
 
@@ -72,15 +78,38 @@ export async function POST(request: Request) {
     );
   }
 
-  // Phase 6 will replace this audio branch with Gemini voice-note transcription + parsing.
+  // Phase 6: Download WhatsApp voice note from MediaUrl0 (Basic Auth) and run
+  // the single-call Gemini transcription + parsing pipeline.
   if (
     incoming.numMedia > 0 &&
     incoming.mediaContentType?.toLowerCase().startsWith("audio/")
   ) {
-    return deliverReply(
-      incoming,
-      "Voice note received! Voice note transcription will be enabled in Phase 6. Please send a text message for now."
-    );
+    if (!incoming.mediaUrl) {
+      return deliverReply(
+        incoming,
+        "I received an audio message without a media link. Please resend your voice note."
+      );
+    }
+
+    try {
+      const media = await downloadTwilioMedia(incoming.mediaUrl, {
+        accountSid: incoming.accountSid,
+        fallbackContentType: incoming.mediaContentType,
+      });
+      const result = await handleIncomingAudioMessage({
+        senderId: incoming.senderId,
+        audioBuffer: media.buffer,
+        mimeType: media.mimeType,
+      });
+      return deliverReply(incoming, result.reply);
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : "Unknown audio error";
+      console.error("[webhook/twilio] Voice note error:", detail);
+      return deliverReply(
+        incoming,
+        "Sorry, I could not process that voice note. Please try speaking clearly again or send text."
+      );
+    }
   }
 
   if (!incoming.text) {

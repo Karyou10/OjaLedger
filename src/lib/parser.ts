@@ -10,66 +10,85 @@ const ALLOWED_INTENTS: readonly ParsedIntent[] = [
   "unclear",
 ];
 
+export const MAX_AUDIO_BYTES = 10 * 1024 * 1024; // 10 MB
+
+const BASE_MESSAGE_PROPERTIES: Record<string, Schema> = {
+  intent: {
+    type: Type.STRING,
+    enum: [...ALLOWED_INTENTS],
+    description: "The bookkeeping intent of the trader's message.",
+  },
+  customer_name: {
+    type: Type.STRING,
+    nullable: true,
+    description:
+      "Customer name as mentioned by the trader. If ambiguous between multiple known customers (e.g. 'Mama T' when both Mama Tunde and Mama Tope exist), return the short name as written instead of guessing.",
+  },
+  product_name: {
+    type: Type.STRING,
+    nullable: true,
+    description:
+      "Product name mapped to a known product if clearly matching (e.g. 'iresi' -> 'Rice', 'ewa' -> 'Beans', 'ororo' -> 'Groundnut Oil', 'indomie' -> 'Noodles'), otherwise the product name written.",
+  },
+  quantity: {
+    type: Type.INTEGER,
+    nullable: true,
+    description: "Whole integer quantity of items (e.g. bags, kegs, cartons). Null if not stated.",
+  },
+  total_amount: {
+    type: Type.INTEGER,
+    nullable: true,
+    description:
+      "Full sale or restock value in whole naira integers (e.g. 65000). Null if not explicitly stated.",
+  },
+  amount_paid: {
+    type: Type.INTEGER,
+    nullable: true,
+    description:
+      "Amount paid now in whole naira integers (e.g. 40000). Use 0 if explicitly on full credit / paid nothing. Null if not stated.",
+  },
+  amount_owed: {
+    type: Type.INTEGER,
+    nullable: true,
+    description:
+      "Remaining balance owed in whole naira integers (e.g. 25000). Use 0 if explicitly paid in full. Null if not stated.",
+  },
+  follow_up_question: {
+    type: Type.STRING,
+    nullable: true,
+    description:
+      "One short plain-language follow-up question ONLY when intent is 'unclear'. Null otherwise.",
+  },
+};
+
+const BASE_REQUIRED_FIELDS = [
+  "intent",
+  "customer_name",
+  "product_name",
+  "quantity",
+  "total_amount",
+  "amount_paid",
+  "amount_owed",
+  "follow_up_question",
+];
+
 const PARSED_MESSAGE_SCHEMA: Schema = {
   type: Type.OBJECT,
+  properties: BASE_MESSAGE_PROPERTIES,
+  required: BASE_REQUIRED_FIELDS,
+};
+
+const PARSED_AUDIO_SCHEMA: Schema = {
+  type: Type.OBJECT,
   properties: {
-    intent: {
+    transcript: {
       type: Type.STRING,
-      enum: [...ALLOWED_INTENTS],
-      description: "The bookkeeping intent of the trader's message.",
-    },
-    customer_name: {
-      type: Type.STRING,
-      nullable: true,
       description:
-        "Customer name as mentioned by the trader. If ambiguous between multiple known customers (e.g. 'Mama T' when both Mama Tunde and Mama Tope exist), return the short name as written instead of guessing.",
+        "Exact plain-text transcription of what the trader spoke in the audio (in the original language—English, Yoruba, Pidgin, or mixed).",
     },
-    product_name: {
-      type: Type.STRING,
-      nullable: true,
-      description:
-        "Product name mapped to a known product if clearly matching (e.g. 'iresi' -> 'Rice', 'ewa' -> 'Beans', 'ororo' -> 'Groundnut Oil', 'indomie' -> 'Noodles'), otherwise the product name written.",
-    },
-    quantity: {
-      type: Type.INTEGER,
-      nullable: true,
-      description: "Whole integer quantity of items (e.g. bags, kegs, cartons). Null if not stated.",
-    },
-    total_amount: {
-      type: Type.INTEGER,
-      nullable: true,
-      description:
-        "Full sale or restock value in whole naira integers (e.g. 65000). Null if not explicitly stated.",
-    },
-    amount_paid: {
-      type: Type.INTEGER,
-      nullable: true,
-      description:
-        "Amount paid now in whole naira integers (e.g. 40000). Use 0 if explicitly on full credit / paid nothing. Null if not stated.",
-    },
-    amount_owed: {
-      type: Type.INTEGER,
-      nullable: true,
-      description:
-        "Remaining balance owed in whole naira integers (e.g. 25000). Use 0 if explicitly paid in full. Null if not stated.",
-    },
-    follow_up_question: {
-      type: Type.STRING,
-      nullable: true,
-      description:
-        "One short plain-language follow-up question ONLY when intent is 'unclear'. Null otherwise.",
-    },
+    ...BASE_MESSAGE_PROPERTIES,
   },
-  required: [
-    "intent",
-    "customer_name",
-    "product_name",
-    "quantity",
-    "total_amount",
-    "amount_paid",
-    "amount_owed",
-    "follow_up_question",
-  ],
+  required: ["transcript", ...BASE_REQUIRED_FIELDS],
 };
 
 function sanitizeNullableInt(value: unknown): number | null {
@@ -95,7 +114,8 @@ export function validateParsedMessage(raw: unknown): ParsedMessage {
       total_amount: null,
       amount_paid: null,
       amount_owed: null,
-      follow_up_question: "I could not read that message clearly. Please repeat the sale, payment, or question.",
+      follow_up_question:
+        "I could not read that message clearly. Please repeat the sale, payment, or question.",
     };
   }
 
@@ -172,21 +192,39 @@ function isTransientUnavailableError(err: unknown): boolean {
   );
 }
 
+function getGeminiClient(): { ai: GoogleGenAI; model: string } {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not configured in .env.local.");
+  }
+  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
+  return { ai: new GoogleGenAI({ apiKey }), model };
+}
+
+async function generateWithRetry(
+  ai: GoogleGenAI,
+  request: Parameters<GoogleGenAI["models"]["generateContent"]>[0]
+) {
+  try {
+    return await ai.models.generateContent(request);
+  } catch (err) {
+    if (!isTransientUnavailableError(err)) {
+      throw err;
+    }
+    // Retry once after a short delay on transient Gemini 503 high-demand spikes
+    console.warn("[parser] Transient Gemini 503; retrying once after 1.5s...");
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    return await ai.models.generateContent(request);
+  }
+}
+
 export async function parseTraderMessage(
   text: string,
   context: ParseContext
 ): Promise<ParsedMessage> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
-    throw new Error(
-      "GEMINI_API_KEY is not configured in .env.local."
-    );
-  }
+  const { ai, model } = getGeminiClient();
 
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
-  const ai = new GoogleGenAI({ apiKey });
-
-  const request = {
+  const response = await generateWithRetry(ai, {
     model,
     contents: text,
     config: {
@@ -195,20 +233,7 @@ export async function parseTraderMessage(
       responseMimeType: "application/json",
       responseSchema: PARSED_MESSAGE_SCHEMA,
     },
-  };
-
-  let response;
-  try {
-    response = await ai.models.generateContent(request);
-  } catch (err) {
-    if (!isTransientUnavailableError(err)) {
-      throw err;
-    }
-    // Retry once after a short delay on transient Gemini 503 high-demand spikes
-    console.warn("[parser] Transient Gemini 503; retrying once after 1.5s...");
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    response = await ai.models.generateContent(request);
-  }
+  });
 
   const rawText = response.text?.trim();
   if (!rawText) {
@@ -224,4 +249,87 @@ export async function parseTraderMessage(
   }
 
   return validateParsedMessage(parsedJson);
+}
+
+/**
+ * Strips codec parameters (e.g. "audio/ogg; codecs=opus" -> "audio/ogg")
+ * because Gemini inlineData expects clean MIME types.
+ */
+export function normalizeAudioMimeType(rawMimeType: string): string {
+  const base = rawMimeType.split(";")[0]?.trim().toLowerCase() || "";
+  if (base === "audio/x-wav" || base === "audio/wave") return "audio/wav";
+  if (base === "audio/x-m4a" || base === "audio/m4a") return "audio/mp4";
+  return base;
+}
+
+export interface ParsedAudioResult {
+  transcript: string;
+  parsed: ParsedMessage;
+}
+
+/**
+ * Single-call Gemini multimodal parser: transcribes spoken audio (English, Yoruba,
+ * Pidgin, or mixed) AND extracts strict bookkeeping JSON in one model request.
+ */
+export async function parseTraderAudioMessage(
+  audioBuffer: Buffer,
+  rawMimeType: string,
+  context: ParseContext
+): Promise<ParsedAudioResult> {
+  if (!audioBuffer || audioBuffer.byteLength === 0) {
+    throw new Error("Audio file is empty.");
+  }
+  if (audioBuffer.byteLength > MAX_AUDIO_BYTES) {
+    throw new Error("Audio file is too large (max 10 MB).");
+  }
+
+  const mimeType = normalizeAudioMimeType(rawMimeType);
+  if (!mimeType.startsWith("audio/")) {
+    throw new Error(`Unsupported audio content type: ${rawMimeType || "unknown"}`);
+  }
+
+  const { ai, model } = getGeminiClient();
+
+  const response = await generateWithRetry(ai, {
+    model,
+    contents: [
+      {
+        inlineData: {
+          data: audioBuffer.toString("base64"),
+          mimeType,
+        },
+      },
+      {
+        text: "Listen carefully to this voice note from a market trader in Ilorin, Nigeria (English, Yoruba, Nigerian Pidgin, or mixed). Put the exact words spoken in `transcript`, and extract the structured bookkeeping fields into JSON. Never invent missing amounts or names.",
+      },
+    ],
+    config: {
+      systemInstruction: buildSystemPrompt(context),
+      temperature: 0,
+      responseMimeType: "application/json",
+      responseSchema: PARSED_AUDIO_SCHEMA,
+    },
+  });
+
+  const rawText = response.text?.trim();
+  if (!rawText) {
+    throw new Error("AI audio parser returned an empty response.");
+  }
+
+  let parsedJson: unknown;
+  try {
+    parsedJson = JSON.parse(rawText);
+  } catch {
+    console.error("[parser] Failed to parse audio model JSON:", rawText);
+    throw new Error("AI audio parser returned invalid JSON.");
+  }
+
+  const obj =
+    parsedJson && typeof parsedJson === "object"
+      ? (parsedJson as Record<string, unknown>)
+      : {};
+  const transcript = sanitizeNullableString(obj.transcript) ?? "(inaudible)";
+  const parsed = validateParsedMessage(parsedJson);
+
+  return { transcript, parsed };
 }

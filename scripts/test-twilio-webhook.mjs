@@ -141,7 +141,7 @@ async function main() {
     `HTTP ${cancelRes.status} -> ${cancelRes.body}`
   );
 
-  // 6. Audio attachment payload (Phase 6 placeholder)
+  // 6. Audio attachment with unreachable fake MediaUrl0 returns graceful error TwiML (never crashes)
   const audioRes = await postWebhook({
     From: FAKE_WHATSAPP_SENDER,
     Body: "",
@@ -151,9 +151,9 @@ async function main() {
   });
   const audioOk =
     audioRes.status === 200 &&
-    audioRes.body.includes("Phase 6");
+    audioRes.body.includes("could not process that voice note");
   check(
-    "6. Audio attachment handled cleanly with Phase 6 notice",
+    "6. Unreachable audio MediaUrl0 handled gracefully without crashing",
     audioOk,
     `HTTP ${audioRes.status} -> ${audioRes.body}`
   );

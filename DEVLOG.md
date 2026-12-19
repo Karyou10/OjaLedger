@@ -123,3 +123,25 @@
     - Real WhatsApp message from phone (`Who owes me`) reached `POST https://ojaledger.vercel.app/api/webhook/twilio`, passed `X-Twilio-Signature`, ran Gemini + Supabase in 1.97–3.36s, and returned HTTP `200`.
     - Outbound free-form WhatsApp replies were blocked by Twilio One Console's free trial account (`HTTP 400 — code 21654: ContentSid Required`), and Classic Sandbox URL redirected back to One Console. Verified `*.vercel.app` also timed out on the local Nigerian ISP while loading cleanly on another network.
 - **Human decisions:** Chose Option 1 — keep the verified Twilio webhook, document the Twilio One Console free-trial `21654` restriction, and use `/chat` (adding voice recording/upload in Phase 6 alongside Twilio `MediaUrl0`) as the interactive demo fallback.
+
+## Phase 6: Voice Notes
+
+- **Phase name:** Phase 6 — Voice Notes
+- **What I asked for:** Support voice notes via single-call audio transcription + JSON extraction, downloading protected Twilio `MediaUrl0` audio with Basic Auth, adding voice recording/upload to Web Chat, and showing the transcript in the confirmation reply so the trader can catch mistakes.
+- **What you built:**
+  - `src/lib/parser.ts`: added `parseTraderAudioMessage()` (single `gemini-3.5-flash-lite` multimodal call returning `transcript` + strict bookkeeping JSON), MIME normalization (stripping `;codecs=opus` params), and 10 MB size validation.
+  - `src/lib/chat-handler.ts`: refactored shared pipeline into `processParsedMessage()` and added `handleIncomingAudioMessage()` so voice notes reuse 100% of the same confirmation, ambiguity, query, and save logic and always prepend `Heard: "<transcript>"`.
+  - `src/lib/channels/twilio.ts` and `src/app/api/webhook/twilio/route.ts`: added `downloadTwilioMedia()` (HTTP Basic Auth with Account SID + Auth Token) and replaced the Phase 5 placeholder with live audio processing.
+  - `src/app/api/chat/audio/route.ts` and `src/app/chat/page.tsx`: added multipart audio upload endpoint plus **Record Voice Note** (`MediaRecorder`) and **Upload Audio** buttons in `/chat`.
+  - `scripts/test-voice.mjs` (`npm run test:voice`), updated `scripts/test-twilio-webhook.mjs`, and updated `README.md`.
+- **What failed or needed correcting:**
+  - Synthesizing Yoruba through Windows' built-in English TTS voice mispronounced `"egberun ogoji"` (40k) as `"egberun ogun"` (20k) and `"Mama Tunde"` as `"Mama Ton"`, causing the Yoruba synthetic TTS test to extract 20k instead of 40k; because the transcript was displayed (`Heard: "..."`) and ambiguous `"Mama T"` triggered disambiguation, the trader could spot the mistake before saving. Real native Yoruba human speech should still be spot-tested via `/chat`'s **Record Voice Note** button.
+- **How you tested it, and the result:**
+  - `npm.cmd run lint` and `npm.cmd run build`: passed (`0` errors, `0` warnings).
+  - `node scripts/test-voice.mjs` against live `next start` + Gemini + Supabase (**2/3 passed**, honest benchmark):
+    - **English voice note:** PASS — exact parse (`Mama Tunde`, `2 bags of Rice`, paid `40,000`, owes `25,000`) with `Heard: "..."` prefix.
+    - **Pidgin voice note:** PASS — exact parse (`Chinedu Okafor`, `3 cartons of Noodles`, paid `15,000`, owes `12,000`) with `Heard: "..."` prefix.
+    - **Yoruba voice note (Windows English TTS):** FAIL on amount/qty (`20,000` vs `40,000`, qty `1` vs `2`) due to English TTS pronunciation; correctly recognized `record_sale` of `Rice` and `15,000` owed, and displayed transcript + customer disambiguation so wrong values would not be saved.
+  - `node scripts/test-twilio-webhook.mjs`: **6/6 passed** (including graceful non-crashing handling when a fake `MediaUrl0` download fails).
+  - Browser UI test on `http://127.0.0.1:3000/chat`: uploaded `pidgin-sale.wav`, verified `Heard: "Chinedu carry three carton indomie, drop 15,000, remain 12,000"` + confirmation + `YES, Save`/`NO, Cancel` buttons, clicked `NO, Cancel` -> `Cancelled. Nothing was saved.`. Screenshot: `browser_evidence/fdb8fc3a-0c09-40b3-9385-a4207f554ca4/final_step_8.png`.
+- **Human decisions:**

@@ -87,6 +87,19 @@ npm run test:parser
   npm run test:webhook
   ```
 
+## Voice Notes (Phase 6)
+
+- Single-call Gemini multimodal transcription + JSON extraction works on both:
+  - **WhatsApp voice notes:** `POST /api/webhook/twilio` downloads `MediaUrl0` using Twilio Basic Auth (`TWILIO_ACCOUNT_SID` + `TWILIO_AUTH_TOKEN`).
+  - **Web Chat (`/chat`):** click **Record Voice Note** (browser mic) or **Upload Audio** (`.ogg`, `.mp3`, `.wav`, `.m4a`, `.webm`), posting to `POST /api/chat/audio`.
+- Every voice-note confirmation includes `Heard: "<transcript>"` so the trader can check for mistakes before replying `YES`.
+- Test voice notes locally (synthesized English/Pidgin/Yoruba WAV clips, or pass a custom audio file path):
+
+  ```bash
+  npm run test:voice
+  node scripts/test-voice.mjs path/to/voice-note.ogg
+  ```
+
 - **Twilio Sandbox limits to keep in mind:**
   - Max 1 outgoing message every 3 seconds.
   - Only phone numbers that joined the sandbox can receive messages.
